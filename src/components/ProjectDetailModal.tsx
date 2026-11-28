@@ -1,11 +1,21 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  Cancel01Icon,
+  LinkSquare02Icon,
+  Share08Icon,
+  SquareLock02Icon,
+  ThumbsUpIcon,
+  Tick01Icon,
+  UserIcon,
+} from '@hugeicons/core-free-icons';
 import type { Project } from '../types';
 import { useApp } from '../context/AppContext';
 import { GithubIcon } from './GithubIcon';
-import { X, ExternalLink, ThumbsUp, Check, Share2, User, Lock } from 'lucide-react';
 import { getVotesCountForProject } from '../services/appState';
-import { COMMUNITY_THEMES, TOOL_THEMES } from '../utils/theme';
+import { COMMUNITY_THEMES } from '../utils/theme';
+import { GoogleToolLogo } from './GoogleToolLogo';
 
 interface ProjectDetailModalProps {
   project: Project | null;
@@ -20,50 +30,50 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
 
   const totalVotes = getVotesCountForProject(project.id, votes);
   const hasVoted = Boolean(
-    user && votes.some(v => v.projectId === project.id &&
-      (v.voterUid === user.uid || v.voterEmail.toLowerCase() === user.email.toLowerCase()))
+    user &&
+      votes.some(
+        (v) =>
+          v.projectId === project.id &&
+          (v.voterUid === user.uid || v.voterEmail.toLowerCase() === user.email.toLowerCase()),
+      ),
   );
   const isOwn = Boolean(
-    user && (project.submitterUid === user.uid ||
-      project.submitterEmail.toLowerCase() === user.email.toLowerCase())
+    user &&
+      (project.submitterUid === user.uid ||
+        project.submitterEmail.toLowerCase() === user.email.toLowerCase()),
   );
 
-  const theme = COMMUNITY_THEMES[project.community] || {
-    dotClass: 'bg-gdg-green',
-    badgeClass: 'bg-gdg-green-light text-gdg-green-dark border-green-200',
-    cardHoverClass: 'hover:border-gdg-green',
-    chipClass: '',
-    chipActiveClass: '',
-    gradientClass: 'from-gdg-green to-teal-600',
-  };
+  const theme = COMMUNITY_THEMES[project.community] || COMMUNITY_THEMES['Web Development'];
 
   const handleVote = () => {
     castVote(project.id);
   };
 
   const handleShare = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/gallery?project=${project.id}`).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard
+      .writeText(`${window.location.origin}/gallery?project=${project.id}`)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      });
   };
 
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-xs"
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/70"
         onClick={onClose}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 24 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 24 }}
-          transition={{ duration: 0.22 }}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16 }}
+          transition={{ duration: 0.18 }}
           onClick={(e) => e.stopPropagation()}
-          className="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto border border-gray-200 shadow-2xl"
+          className="bg-white w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto border-2 border-ink shadow-gdg-lg"
         >
-          {/* Header image with close button */}
-          <div className="relative aspect-video overflow-hidden bg-gray-100">
+          {/* Header image */}
+          <div className="relative aspect-video overflow-hidden bg-surface border-b-2 border-ink">
             <img
               src={project.screenshotUrl}
               alt={project.title}
@@ -74,38 +84,43 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               }}
             />
             <button
+              type="button"
               onClick={onClose}
-              className="absolute top-4 right-4 bg-white/90 hover:bg-white text-gray-800 rounded-full p-2.5 transition-all shadow-md backdrop-blur-xs hover:scale-105"
+              aria-label="Close project details"
+              className="absolute top-3 right-3 w-9 h-9 inline-flex items-center justify-center bg-white hover:bg-pastel-yellow text-ink border-2 border-ink shadow-gdg-sm transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <HugeiconsIcon icon={Cancel01Icon} size={18} strokeWidth={2.5} />
             </button>
           </div>
 
           {/* Modal details */}
           <div className="p-6 sm:p-8 space-y-6">
             <div>
-              <div className="flex items-center gap-2 mb-2.5">
-                <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${theme.badgeClass}`}>
-                  <span className={`w-2 h-2 rounded-full ${theme.dotClass}`} />
-                  {project.community}
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-chip text-ink px-3 py-1 border-2 border-ink">
+                  <span
+                    className="w-2 h-2 rounded-full border border-ink"
+                    style={{ backgroundColor: theme.color }}
+                  />
+                  <span>{project.community}</span>
                 </span>
 
                 {project.demoUrl && (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-gdg-green bg-gdg-green-light border border-green-200 px-3 py-1 rounded-full">
-                    <span className="w-1.5 h-1.5 rounded-full bg-gdg-green animate-pulse" />
-                    Live Demo
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-pastel-green text-ink border-2 border-ink px-3 py-1">
+                    <span className="w-2 h-2 rounded-full bg-gdg-green border border-ink" />
+                    <span>Live Demo</span>
                   </span>
                 )}
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
                 {project.title}
               </h2>
 
-              <div className="flex items-center gap-4 mt-2 text-xs text-gray-500 font-semibold">
-                <span className="flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-gray-400" />
-                  {project.builderName}
+              <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-ink-muted font-bold">
+                <span className="inline-flex items-center gap-1.5">
+                  <HugeiconsIcon icon={UserIcon} size={14} strokeWidth={2.25} />
+                  <span>{project.builderName}</span>
                 </span>
                 <span>
                   {new Date(project.createdAt).toLocaleDateString('en-NG', {
@@ -117,66 +132,67 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               </div>
             </div>
 
-            {/* Voting & Actions */}
-            <div className="flex flex-wrap items-center gap-3 pb-6 border-b border-gray-100">
+            {/* Voting & Share */}
+            <div className="flex flex-wrap items-center gap-3 pb-6 border-b-2 border-ink/10">
               <button
+                type="button"
                 onClick={handleVote}
                 disabled={isOwn || hasVoted || (votingClosed && !isAdmin)}
-                style={!hasVoted && !isOwn && !votingClosed ? { backgroundColor: '#188038', color: '#FFFFFF' } : undefined}
-                className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shadow-md ${
+                className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold border-2 border-ink transition-all cursor-pointer ${
                   hasVoted
-                    ? 'bg-gdg-green-light text-gdg-green border border-green-300 shadow-emerald-100'
-                    : isOwn || votingClosed
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200'
-                    : 'bg-gdg-green hover:bg-emerald-700 text-white active:scale-95 shadow-green-200 hover:shadow-lg'
+                    ? 'bg-pastel-green text-ink'
+                    : isOwn || (votingClosed && !isAdmin)
+                    ? 'bg-surface text-ink-muted cursor-not-allowed opacity-60'
+                    : 'bg-gdg-green hover:bg-gdg-green-hover text-white shadow-gdg-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
                 }`}
               >
                 {hasVoted ? (
                   <>
-                    <Check className="w-4 h-4 text-gdg-green" />
+                    <HugeiconsIcon icon={Tick01Icon} size={16} strokeWidth={2.5} />
                     <span>You Voted for This Project</span>
                   </>
-                ) : votingClosed ? (
+                ) : votingClosed && !isAdmin ? (
                   <>
-                    <Lock className="w-4 h-4" />
+                    <HugeiconsIcon icon={SquareLock02Icon} size={16} strokeWidth={2.25} />
                     <span>Voting is Closed</span>
                   </>
                 ) : (
                   <>
-                    <ThumbsUp className="w-4 h-4" />
-                    <span>Vote for this project</span>
+                    <HugeiconsIcon icon={ThumbsUpIcon} size={16} strokeWidth={2.25} />
+                    <span>Vote for This Project</span>
                   </>
                 )}
               </button>
 
               <button
+                type="button"
                 onClick={handleShare}
-                className="flex items-center gap-1.5 bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100 px-4 py-2.5 rounded-full text-xs font-semibold transition-all shadow-2xs"
+                className="inline-flex items-center gap-1.5 bg-white hover:bg-pastel-yellow border-2 border-ink text-ink px-4 py-2.5 text-xs sm:text-sm font-bold shadow-gdg-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
               >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>{copied ? 'Link Copied!' : 'Share'}</span>
+                <HugeiconsIcon icon={Share08Icon} size={15} strokeWidth={2.25} />
+                <span>{copied ? 'Link Copied' : 'Share'}</span>
               </button>
 
               {(isAdmin || votingClosed) && (
-                <div className="ml-auto font-mono text-xs font-bold text-gray-600 bg-gray-100 px-3.5 py-1.5 rounded-full">
-                  {totalVotes} total votes
+                <div className="ml-auto font-mono text-xs font-bold text-ink bg-pastel-yellow border-2 border-ink px-3 py-1.5">
+                  {totalVotes} votes
                 </div>
               )}
             </div>
 
             {/* Description */}
             <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-400 mb-2">
+              <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
                 About the Project
               </h4>
-              <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap font-medium">
+              <p className="text-ink text-sm sm:text-base leading-relaxed whitespace-pre-wrap">
                 {project.description}
               </p>
             </div>
 
-            {/* Project Links */}
+            {/* Links */}
             <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-400 mb-2">
+              <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted mb-2.5">
                 Project Links
               </h4>
               <div className="flex flex-wrap gap-3">
@@ -184,11 +200,11 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
                   href={project.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold px-5 py-2.5 rounded-full transition-all shadow-md shadow-purple-200 hover:scale-105"
+                  className="inline-flex items-center gap-2 bg-ink hover:bg-ink-black text-white text-xs sm:text-sm font-bold px-5 py-2.5 border-2 border-ink shadow-gdg-sm transition-all"
                 >
                   <GithubIcon className="w-4 h-4" />
                   <span>View Repository</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-70" />
+                  <HugeiconsIcon icon={LinkSquare02Icon} size={14} strokeWidth={2.25} />
                 </a>
 
                 {project.demoUrl && (
@@ -196,41 +212,32 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
                     href={project.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{ backgroundColor: '#4285F4', color: '#FFFFFF' }}
-                    className="inline-flex items-center gap-2 bg-gdg-blue hover:bg-blue-600 text-white text-xs font-bold px-5 py-2.5 rounded-full transition-all shadow-md shadow-blue-200 hover:scale-102"
+                    className="inline-flex items-center gap-2 bg-gdg-blue hover:bg-gdg-blue-hover text-white text-xs sm:text-sm font-bold px-5 py-2.5 border-2 border-ink shadow-gdg-sm transition-all"
                   >
                     <span>Open Live Demo</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <HugeiconsIcon icon={LinkSquare02Icon} size={14} strokeWidth={2.25} />
                   </a>
                 )}
               </div>
             </div>
 
-            {/* Google Tools Badges using authentic semantic tool colors */}
+            {/* Google Tools with real logos */}
             <div>
-              <h4 className="text-xs font-extrabold uppercase tracking-wider text-gray-400 mb-2">
+              <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-muted mb-2.5">
                 Google Tools Used
               </h4>
               <div className="flex flex-wrap gap-2">
-                {project.googleTools.map((tool) => {
-                  const toolTheme = TOOL_THEMES[tool] || {
-                    label: tool,
-                    pillClass: 'bg-gray-100 text-gray-700 border-gray-200',
-                    dotClass: 'bg-gray-400',
-                  };
-                  return (
-                    <span
-                      key={tool}
-                      className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${toolTheme.pillClass}`}
-                    >
-                      <span className={`w-2 h-2 rounded-full ${toolTheme.dotClass}`} />
-                      {tool}
-                    </span>
-                  );
-                })}
+                {project.googleTools.map((tool) => (
+                  <span
+                    key={tool}
+                    className="inline-flex items-center gap-2 text-xs font-bold bg-white text-ink px-3 py-1.5 border-2 border-ink whitespace-nowrap"
+                  >
+                    <GoogleToolLogo tool={tool} className="w-4 h-4" />
+                    <span>{tool}</span>
+                  </span>
+                ))}
               </div>
             </div>
-
           </div>
         </motion.div>
       </div>

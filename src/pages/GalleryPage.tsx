@@ -1,10 +1,18 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  Add01Icon,
+  Cancel01Icon,
+  Rocket01Icon,
+  Search01Icon,
+} from '@hugeicons/core-free-icons';
 import { useApp } from '../context/AppContext';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectDetailModal } from '../components/ProjectDetailModal';
+import { CustomSelect } from '../components/CustomSelect';
+import { GoogleToolLogo } from '../components/GoogleToolLogo';
 import type { Project, CommunityName, GoogleTool } from '../types';
-import { Search, X, Plus, Rocket } from 'lucide-react';
 import { COMMUNITY_THEMES } from '../utils/theme';
 import { getVotesCountForProject } from '../services/appState';
 
@@ -101,174 +109,146 @@ export const GalleryPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#FAFBFD] min-h-screen py-8 sm:py-12">
+    <div className="bg-surface min-h-screen py-8 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Vibrant GDG Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 mb-8 border-b border-gray-200">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 mb-8 border-b-2 border-ink">
           <div>
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-gray-900 tracking-tight">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-link">
+              GDG on Campus OAU
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-bold text-ink tracking-tight mt-1">
               Project Showcase
             </h1>
-
-            <p className="text-sm sm:text-base text-gray-600 mt-2 max-w-2xl font-medium">
-              Explore and vote for real-world software, AI prototypes, and applications built by developers across Obafemi Awolowo University.
+            <p className="text-sm sm:text-base text-ink-muted mt-2 max-w-2xl font-medium">
+              Explore and vote for software, AI prototypes, and apps built by students across
+              Obafemi Awolowo University.
             </p>
           </div>
 
           <Link
             to="/submit"
-            style={{ backgroundColor: '#188038', color: '#FFFFFF' }}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-extrabold bg-gdg-green hover:bg-emerald-700 text-white transition-all shadow-md shadow-green-200 hover:scale-105 active:scale-95 shrink-0 self-start md:self-auto cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-3 text-sm font-bold bg-gdg-green hover:bg-gdg-green-hover text-white border-2 border-ink shadow-gdg-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all shrink-0 self-start md:self-auto"
           >
-            <Plus className="w-4 h-4" />
+            <HugeiconsIcon icon={Add01Icon} size={17} strokeWidth={2.5} />
             <span>Submit Your Build</span>
           </Link>
         </div>
 
-        {/* Filter Toolbar: Search, Tools, Sort */}
+        {/* Filter Toolbar */}
         <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          {/* Search Box */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-gdg-blue absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-muted">
+              <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={2.25} />
+            </span>
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by project title, description, or builder..."
-              className="w-full pl-10 pr-9 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-medium text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-gdg-blue focus:ring-2 focus:ring-blue-100 transition-all shadow-xs"
+              className="w-full pl-10 pr-9 py-2.5 bg-white border-2 border-ink shadow-gdg-sm text-sm font-medium text-ink placeholder:text-ink-muted/70 focus:outline-none"
             />
             {query && (
               <button
+                type="button"
                 onClick={() => setQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-0.5 cursor-pointer"
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={2.5} />
               </button>
             )}
           </div>
 
-          {/* Tool Dropdown */}
-          <div className="flex items-center gap-2">
-            <select
+          <div className="flex flex-wrap items-center gap-2">
+            <CustomSelect
               value={tool}
-              onChange={(e) => setTool(e.target.value)}
-              className="px-4 py-3 bg-white border border-gray-200 rounded-2xl text-xs sm:text-sm font-bold text-gray-800 focus:outline-none focus:border-gdg-blue focus:ring-2 focus:ring-blue-100 transition-all shadow-xs cursor-pointer"
-            >
-              <option value="ALL">All Google Tools ({ALL_TOOLS.length})</option>
-              {ALL_TOOLS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+              onChange={setTool}
+              ariaLabel="Filter by Google Tool"
+              className="w-full sm:w-52"
+              options={[
+                { value: 'ALL', label: `All Google Tools (${ALL_TOOLS.length})` },
+                ...ALL_TOOLS.map((t) => ({
+                  value: t,
+                  label: t,
+                  icon: <GoogleToolLogo tool={t} className="w-4 h-4" />,
+                })),
+              ]}
+            />
 
-            {/* Sort Dropdown */}
-            <select
+            <CustomSelect
               value={sort}
-              onChange={(e) => setSort(e.target.value as SortMode)}
-              className="px-4 py-3 bg-white border border-gray-200 rounded-2xl text-xs sm:text-sm font-bold text-gray-800 focus:outline-none focus:border-gdg-blue focus:ring-2 focus:ring-blue-100 transition-all shadow-xs cursor-pointer"
-            >
-              <option value="newest">Sort: Newest</option>
-              <option value="votes">Sort: Most Upvoted</option>
-            </select>
+              onChange={(val) => setSort(val as SortMode)}
+              ariaLabel="Sort projects"
+              className="w-full sm:w-44"
+              options={[
+                { value: 'newest', label: 'Sort: Newest' },
+                { value: 'votes', label: 'Sort: Most Voted' },
+              ]}
+            />
 
             {(query || community !== 'ALL' || tool !== 'ALL') && (
               <button
+                type="button"
                 onClick={handleResetFilters}
-                style={{ backgroundColor: '#EA4335', color: '#FFFFFF' }}
-                className="text-xs font-bold text-white bg-gdg-red hover:bg-red-700 px-4 py-3 rounded-2xl transition-all shadow-xs whitespace-nowrap cursor-pointer"
+                className="text-xs font-bold text-white bg-gdg-red hover:bg-gdg-red-hover px-4 py-2.5 border-2 border-ink shadow-gdg-sm whitespace-nowrap cursor-pointer"
               >
-                Reset Filters
+                Reset
               </button>
             )}
           </div>
         </div>
 
-        {/* Vibrant Community Track Filter Chips */}
+        {/* Community Track Filter Chips */}
         <div className="flex flex-wrap items-center gap-2 mb-8">
-          {/* All Tracks */}
           <button
+            type="button"
             onClick={() => handleSelectCommunity('ALL')}
-            style={
+            className={`px-3.5 py-1.5 text-xs font-bold border-2 border-ink transition-all cursor-pointer inline-flex items-center gap-1.5 ${
               community === 'ALL'
-                ? { backgroundColor: '#4285F4', color: '#FFFFFF' }
-                : { backgroundColor: '#F3F4F6', color: '#374151' }
-            }
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${community === 'ALL'
-                ? 'shadow-sm scale-102 font-extrabold'
-                : 'hover:bg-gray-200'
-              }`}
+                ? 'bg-ink text-white shadow-gdg-sm'
+                : 'bg-white text-ink hover:bg-pastel-yellow'
+            }`}
           >
             <span>All Tracks</span>
-            <span
-              className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${community === 'ALL'
-                  ? 'bg-white/25 text-white font-bold'
-                  : 'bg-gray-200 text-gray-700'
-                }`}
-            >
-              {projects.length}
-            </span>
+            <span className="font-mono text-[11px] opacity-80">({projects.length})</span>
           </button>
 
-          {/* 11 Communities - Each with its authentic signature vibrant brand color! */}
           {ALL_COMMUNITIES.map((c) => {
             const count = projects.filter((p) => p.community === c).length;
             const active = community === c;
-            const theme = COMMUNITY_THEMES[c] || {
-              color: '#4285F4',
-              bgLight: '#E8F0FE',
-              textDark: '#1E40AF',
-            };
+            const theme = COMMUNITY_THEMES[c] || COMMUNITY_THEMES['Web Development'];
 
             return (
               <button
                 key={c}
+                type="button"
                 onClick={() => handleSelectCommunity(c)}
-                style={
+                className={`px-3 py-1.5 text-xs font-bold border-2 border-ink transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   active
-                    ? {
-                      backgroundColor: theme.color,
-                      color: '#FFFFFF',
-                    }
-                    : {
-                      backgroundColor: theme.bgLight,
-                      color: theme.textDark,
-                    }
-                }
-                className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${active
-                    ? 'shadow-sm scale-102 font-extrabold'
-                    : 'hover:opacity-90'
-                  }`}
+                    ? 'bg-pastel-yellow text-ink shadow-gdg-sm'
+                    : 'bg-white text-ink hover:bg-pastel-blue'
+                }`}
               >
                 <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: active ? '#FFFFFF' : theme.color,
-                  }}
+                  className="w-2 h-2 rounded-full border border-ink shrink-0"
+                  style={{ backgroundColor: theme.color }}
                 />
                 <span>{c}</span>
-                <span
-                  className={`font-mono text-[10px] px-1.5 py-0.5 rounded-full ${active
-                      ? 'bg-white/30 text-white font-bold'
-                      : 'bg-white/80 text-gray-800'
-                    }`}
-                >
-                  {count}
-                </span>
+                <span className="font-mono text-[11px] text-ink-muted">{count}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Results Counter Banner */}
-        <div className="flex items-center justify-between text-xs font-bold text-gray-500 mb-6 px-1">
-          <span className="bg-blue-50 text-blue-800 border border-blue-200 px-3.5 py-1 rounded-full font-bold">
-            Showing {filtered.length} {filtered.length === 1 ? 'project' : 'projects'}{' '}
-            {community !== 'ALL' && `in ${community}`}
+        {/* Results Counter */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-ink-muted mb-6">
+          <span className="bg-white text-ink border-2 border-ink px-3 py-1">
+            Showing {filtered.length} {filtered.length === 1 ? 'project' : 'projects'}
+            {community !== 'ALL' ? ` in ${community}` : ''}
           </span>
-          <span className="font-mono text-gray-400">
-            {sort === 'votes' ? 'Ranked by highest community votes' : 'Sorted by newest submission'}
+          <span className="font-mono">
+            {sort === 'votes' ? 'Ranked by community votes' : 'Sorted by newest submission'}
           </span>
         </div>
 
@@ -276,64 +256,47 @@ export const GalleryPage: React.FC = () => {
         {filtered.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((p) => (
-              <ProjectCard
-                key={p.id}
-                project={p}
-                onOpenDetails={(project) => setModal(project)}
-              />
+              <ProjectCard key={p.id} project={p} onOpenDetails={(project) => setModal(project)} />
             ))}
           </div>
         ) : projects.length === 0 ? (
-          /* Empty State: Fresh Event Launch */
-          <div className="bg-white border border-gray-200 rounded-3xl p-10 sm:p-16 text-center max-w-xl mx-auto shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-4 text-gdg-green">
-              <Rocket className="w-8 h-8" />
+          <div className="bg-white border-2 border-ink shadow-gdg p-10 sm:p-14 text-center max-w-xl mx-auto">
+            <div className="w-14 h-14 bg-pastel-green border-2 border-ink flex items-center justify-center mx-auto mb-4 text-ink">
+              <HugeiconsIcon icon={Rocket01Icon} size={26} strokeWidth={2.25} />
             </div>
-            <h3 className="text-xl font-extrabold text-gray-900 mb-2">
-              Submissions Are Live!
-            </h3>
-            <p className="text-sm text-gray-600 max-w-md mx-auto mb-6 leading-relaxed font-medium">
-              Submissions are officially open across all 11 GDG OAU communities. Be the very first builder on campus to showcase your project!
+            <h3 className="text-xl font-bold text-ink mb-2">Submissions are open</h3>
+            <p className="text-sm text-ink-muted max-w-md mx-auto mb-6 leading-relaxed font-medium">
+              Be the first builder across our 11 GDG on Campus OAU communities to submit a project.
             </p>
             <Link
               to="/submit"
-              style={{ backgroundColor: '#188038', color: '#FFFFFF' }}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gdg-green hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-full transition-all shadow-md shadow-green-200 hover:scale-105 active:scale-95"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gdg-green hover:bg-gdg-green-hover text-white text-sm font-bold border-2 border-ink shadow-gdg-sm"
             >
-              <Plus className="w-4 h-4" />
+              <HugeiconsIcon icon={Add01Icon} size={17} strokeWidth={2.5} />
               <span>Submit First Project</span>
             </Link>
           </div>
         ) : (
-          /* Empty State: Filter Returned No Match */
-          <div className="bg-white border border-gray-200 rounded-3xl p-10 sm:p-14 text-center max-w-xl mx-auto shadow-sm">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-4 text-amber-600">
-              <Search className="w-6 h-6" />
+          <div className="bg-white border-2 border-ink shadow-gdg p-10 sm:p-14 text-center max-w-xl mx-auto">
+            <div className="w-14 h-14 bg-pastel-yellow border-2 border-ink flex items-center justify-center mx-auto mb-4 text-ink">
+              <HugeiconsIcon icon={Search01Icon} size={24} strokeWidth={2.25} />
             </div>
-            <h3 className="text-lg font-extrabold text-gray-900 mb-1.5">
-              No builds found
-            </h3>
-            <p className="text-sm text-gray-500 max-w-md mx-auto mb-5 leading-relaxed font-medium">
-              No projects match your current search or community filters. Try clearing your filters or searching for something else.
+            <h3 className="text-lg font-bold text-ink mb-1.5">No builds found</h3>
+            <p className="text-sm text-ink-muted max-w-md mx-auto mb-5 leading-relaxed font-medium">
+              No projects match your current search or filters.
             </p>
             <button
+              type="button"
               onClick={handleResetFilters}
-              style={{ backgroundColor: '#4285F4', color: '#FFFFFF' }}
-              className="px-6 py-2.5 bg-gdg-blue hover:bg-blue-600 text-white text-xs font-bold rounded-full transition-all shadow-md shadow-blue-200 hover:scale-105 cursor-pointer"
+              className="px-6 py-2.5 bg-gdg-blue hover:bg-gdg-blue-hover text-white text-sm font-bold border-2 border-ink shadow-gdg-sm cursor-pointer"
             >
               Reset All Filters
             </button>
           </div>
         )}
-
       </div>
 
-      {modal && (
-        <ProjectDetailModal
-          project={modal}
-          onClose={() => setModal(null)}
-        />
-      )}
+      {modal && <ProjectDetailModal project={modal} onClose={() => setModal(null)} />}
     </div>
   );
 };

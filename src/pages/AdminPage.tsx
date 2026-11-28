@@ -1,11 +1,21 @@
 import React, { useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  Delete02Icon,
+  Download04Icon,
+  Shield01Icon,
+  SquareLock02Icon,
+  SquareUnlock02Icon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons';
 import { useApp } from '../context/AppContext';
 import { exportSubmissionsToCSV } from '../services/appState';
 import type { CommunityName, Project } from '../types';
 import { GithubIcon } from '../components/GithubIcon';
 import { ConfirmModal } from '../components/ConfirmModal';
-import { Shield, Download, Trash2, Lock, Unlock, Calendar, Users, CheckCircle2 } from 'lucide-react';
-import { COMMUNITY_THEMES, TOOL_THEMES } from '../utils/theme';
+import { COMMUNITY_THEMES } from '../utils/theme';
 
 export const AdminPage: React.FC = () => {
   const {
@@ -36,17 +46,17 @@ export const AdminPage: React.FC = () => {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center px-4">
-        <div className="w-full max-w-md bg-white border border-gray-200 rounded-3xl p-8 sm:p-10 text-center space-y-4 shadow-xl">
-          <div className="w-16 h-16 rounded-3xl bg-gdg-red-light flex items-center justify-center mx-auto text-gdg-red shadow-xs">
-            <Shield className="w-8 h-8" />
+      <div className="min-h-[70vh] bg-surface flex items-center justify-center px-4">
+        <div className="w-full max-w-md bg-white border-2 border-ink shadow-gdg-red p-8 sm:p-10 text-center space-y-4">
+          <div className="w-14 h-14 bg-pastel-pink border-2 border-ink flex items-center justify-center mx-auto text-gdg-red">
+            <HugeiconsIcon icon={Shield01Icon} size={28} strokeWidth={2.25} />
           </div>
           <div className="space-y-1">
-            <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">Admin Access Only</h2>
-            <p className="text-sm text-gray-500 leading-relaxed font-medium">
-              This console is restricted to authorized organizers.
+            <h2 className="text-2xl font-bold text-ink tracking-tight">Admin Access Only</h2>
+            <p className="text-sm text-ink-muted leading-relaxed font-medium">
+              This console is restricted to authorised organisers.
               {user && (
-                <span className="block font-mono text-xs text-gray-400 mt-2 font-bold">
+                <span className="block font-mono text-xs text-ink mt-2 font-bold">
                   Signed in as: {user.email}
                 </span>
               )}
@@ -67,70 +77,69 @@ export const AdminPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-white min-h-screen py-10 sm:py-16">
+    <div className="bg-surface min-h-screen py-10 sm:py-14">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-
-        {/* Admin Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-gray-100 pb-7">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-2 border-ink pb-7">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gdg-red-light border border-red-200 text-gdg-red text-xs font-bold uppercase tracking-wider mb-2">
-              <Shield className="w-3.5 h-3.5" />
-              <span>Organizer Console</span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-pastel-pink border-2 border-ink text-ink font-mono text-xs font-bold uppercase tracking-wider mb-2">
+              <HugeiconsIcon icon={Shield01Icon} size={14} strokeWidth={2.25} className="text-gdg-red" />
+              <span>Organiser Console</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
               Admin Dashboard
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 mt-1">
-              Authorized admin: <span className="font-bold text-gray-800">{user?.email}</span>
+            <p className="text-xs sm:text-sm text-ink-muted mt-1">
+              Signed in as <span className="font-bold text-ink">{user?.email}</span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
+              type="button"
               onClick={() => exportSubmissionsToCSV(projects)}
-              className="flex items-center gap-2 bg-gdg-blue hover:bg-gdg-blue-hover text-white px-6 py-2.5 rounded-full text-xs sm:text-sm font-extrabold shadow-md shadow-blue-200 transition-all hover:scale-105"
+              className="inline-flex items-center gap-2 bg-gdg-blue hover:bg-gdg-blue-hover text-white px-5 py-2.5 text-xs sm:text-sm font-bold border-2 border-ink shadow-gdg-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
             >
-              <Download className="w-4 h-4 text-white" />
-              <span>Export Submissions (CSV)</span>
+              <HugeiconsIcon icon={Download04Icon} size={16} strokeWidth={2.5} />
+              <span>Export CSV</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setShowVotingConfirm(true)}
-              className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-extrabold shadow-md transition-all hover:scale-105 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-bold border-2 border-ink shadow-gdg-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer ${
                 votingClosed
-                  ? 'bg-gdg-green hover:bg-gdg-green-hover text-white shadow-green-200'
-                  : 'bg-gdg-red hover:bg-gdg-red-hover text-white shadow-red-200'
+                  ? 'bg-gdg-green hover:bg-gdg-green-hover text-white'
+                  : 'bg-gdg-red hover:bg-gdg-red-hover text-white'
               }`}
             >
               {votingClosed ? (
                 <>
-                  <Unlock className="w-4 h-4" />
+                  <HugeiconsIcon icon={SquareUnlock02Icon} size={16} strokeWidth={2.5} />
                   <span>Re-open Public Voting</span>
                 </>
               ) : (
                 <>
-                  <Lock className="w-4 h-4" />
-                  <span>Close Voting (Reveal Standings)</span>
+                  <HugeiconsIcon icon={SquareLock02Icon} size={16} strokeWidth={2.5} />
+                  <span>Close Voting</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* Submissions Management Section */}
-        <section className="bg-white border border-gray-200/90 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
+        {/* Submissions Table */}
+        <section className="bg-white border-2 border-ink shadow-gdg p-6 sm:p-8 space-y-6">
           <div>
-            <h2 className="text-xl font-extrabold text-gray-900">
-              Manage Submissions ({projects.length})
-            </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Review submissions or delete invalid/duplicate projects directly from the gallery and leaderboard.
+            <h2 className="text-xl font-bold text-ink">Manage Submissions ({projects.length})</h2>
+            <p className="text-xs text-ink-muted mt-0.5">
+              Review submissions or remove invalid entries from the gallery and leaderboard.
             </p>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm text-gray-600">
-              <thead className="bg-gray-50 border-b border-gray-200 text-xs uppercase font-extrabold text-gray-500">
+            <table className="w-full text-left text-sm text-ink-muted">
+              <thead className="bg-surface border-y-2 border-ink font-mono text-xs uppercase font-bold text-ink">
                 <tr>
                   <th className="px-4 py-3">Project</th>
                   <th className="px-4 py-3">Builder</th>
@@ -139,52 +148,48 @@ export const AdminPage: React.FC = () => {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 font-medium">
+              <tbody className="divide-y-2 divide-ink/10 font-medium">
                 {projects.map((p) => {
                   const theme = COMMUNITY_THEMES[p.community] || COMMUNITY_THEMES['Web Development'];
                   return (
-                    <tr key={p.id} className="hover:bg-gray-50/70 transition-colors">
+                    <tr key={p.id} className="hover:bg-surface/60 transition-colors">
                       <td className="px-4 py-3">
-                        <p className="font-bold text-gray-900">{p.title}</p>
+                        <p className="font-bold text-ink">{p.title}</p>
                         <a
                           href={p.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-gray-400 hover:text-gray-700 flex items-center gap-1 mt-0.5 font-mono"
+                          className="text-xs text-ink-muted hover:text-link flex items-center gap-1 mt-0.5 font-mono"
                         >
                           <GithubIcon className="w-3.5 h-3.5" />
                           <span className="truncate max-w-xs">{p.githubUrl}</span>
                         </a>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <p className="text-gray-900 font-bold">{p.builderName}</p>
-                        <p className="text-xs text-gray-400">{p.submitterEmail}</p>
+                        <p className="text-ink font-bold">{p.builderName}</p>
+                        <p className="text-xs text-ink-muted">{p.submitterEmail}</p>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1 text-xs px-3 py-1 rounded-full font-bold border ${theme.badgeClass}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${theme.dotClass}`} />
-                          {p.community}
+                        <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 bg-chip border border-ink font-bold text-ink">
+                          <span
+                            className="w-2 h-2 rounded-full border border-ink"
+                            style={{ backgroundColor: theme.color }}
+                          />
+                          <span>{p.community}</span>
                         </span>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
-                          {p.googleTools.slice(0, 2).map((t) => {
-                            const toolTheme = TOOL_THEMES[t] || {
-                              label: t,
-                              pillClass: 'bg-gray-100 text-gray-700 border-gray-200',
-                              dotClass: 'bg-gray-400',
-                            };
-                            return (
-                              <span
-                                key={t}
-                                className={`text-[11px] px-2 py-0.5 rounded-md font-bold border ${toolTheme.pillClass}`}
-                              >
-                                {t}
-                              </span>
-                            );
-                          })}
+                          {p.googleTools.slice(0, 2).map((t) => (
+                            <span
+                              key={t}
+                              className="text-[11px] px-2 py-0.5 bg-surface border border-ink font-bold text-ink"
+                            >
+                              {t}
+                            </span>
+                          ))}
                           {p.googleTools.length > 2 && (
-                            <span className="text-[11px] text-gray-400 font-bold self-center">
+                            <span className="text-[11px] text-ink-muted font-bold self-center">
                               +{p.googleTools.length - 2}
                             </span>
                           )}
@@ -192,11 +197,13 @@ export const AdminPage: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <button
+                          type="button"
                           onClick={() => setDeleteConfirmProject(p)}
-                          className="text-gdg-red hover:text-gdg-red-hover p-2 rounded-xl hover:bg-gdg-red-light transition-colors cursor-pointer"
+                          className="text-gdg-red hover:bg-pastel-pink p-2 border-2 border-transparent hover:border-ink transition-colors cursor-pointer"
                           title="Remove submission"
+                          aria-label="Remove submission"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <HugeiconsIcon icon={Delete02Icon} size={16} strokeWidth={2.25} />
                         </button>
                       </td>
                     </tr>
@@ -207,14 +214,14 @@ export const AdminPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Community Track Config Section */}
-        <section className="bg-white border border-gray-200/90 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xs">
+        {/* Community Track Settings */}
+        <section className="bg-white border-2 border-ink shadow-gdg p-6 sm:p-8 space-y-6">
           <div>
-            <h2 className="text-xl font-extrabold text-gray-900">
-              Community Track Event Dates & Attendees
+            <h2 className="text-xl font-bold text-ink">
+              Community Track Event Dates &amp; Attendees
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
-              Enter event dates and attendance numbers to activate community track scores. Tracks without event dates show "Coming Soon".
+            <p className="text-xs text-ink-muted mt-0.5">
+              Enter event dates and attendance counts to activate track scores.
             </p>
           </div>
 
@@ -225,24 +232,29 @@ export const AdminPage: React.FC = () => {
               return (
                 <div
                   key={comm.name}
-                  className={`bg-white border rounded-3xl p-5 space-y-4 transition-all hover:shadow-md ${theme.cardHoverClass}`}
+                  className="bg-surface border-2 border-ink shadow-gdg-sm p-5 space-y-4"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${theme.badgeClass}`}>
-                      <span className={`w-2 h-2 rounded-full ${theme.dotClass}`} />
-                      {comm.name}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white border border-ink px-2.5 py-1 text-ink">
+                      <span
+                        className="w-2 h-2 rounded-full border border-ink"
+                        style={{ backgroundColor: theme.color }}
+                      />
+                      <span>{comm.name}</span>
                     </span>
                     {savedCommunity === comm.name && (
-                      <span className="text-xs text-gdg-green font-bold flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Saved
+                      <span className="text-xs text-gdg-green-hover font-bold inline-flex items-center gap-1">
+                        <HugeiconsIcon icon={CheckmarkCircle02Icon} size={14} strokeWidth={2.5} />
+                        <span>Saved</span>
                       </span>
                     )}
                   </div>
 
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-gdg-blue" /> Event Date
+                      <label className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted mb-1 flex items-center gap-1.5">
+                        <HugeiconsIcon icon={Calendar03Icon} size={13} strokeWidth={2.25} className="text-link" />
+                        <span>Event Date</span>
                       </label>
                       <input
                         type="date"
@@ -253,13 +265,14 @@ export const AdminPage: React.FC = () => {
                             [comm.name]: { ...current, date: e.target.value },
                           })
                         }
-                        className="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl outline-hidden focus:bg-white focus:border-gdg-green transition-colors font-medium"
+                        className="w-full px-3 py-2 text-xs bg-white border-2 border-ink font-medium text-ink focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-1 flex items-center gap-1">
-                        <Users className="w-3 h-3 text-gdg-green" /> Attendee Count
+                      <label className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-muted mb-1 flex items-center gap-1.5">
+                        <HugeiconsIcon icon={UserGroupIcon} size={13} strokeWidth={2.25} className="text-gdg-green-hover" />
+                        <span>Attendee Count</span>
                       </label>
                       <input
                         type="number"
@@ -268,17 +281,18 @@ export const AdminPage: React.FC = () => {
                         onChange={(e) =>
                           setCommunityInputs({
                             ...communityInputs,
-                            [comm.name]: { ...current, attendees: parseInt(e.target.value) || 0 },
+                            [comm.name]: { ...current, attendees: parseInt(e.target.value, 10) || 0 },
                           })
                         }
                         placeholder="e.g. 100"
-                        className="w-full px-3 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl outline-hidden focus:bg-white focus:border-gdg-green transition-colors font-medium"
+                        className="w-full px-3 py-2 text-xs bg-white border-2 border-ink font-medium text-ink focus:outline-none"
                       />
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => handleCommunitySave(comm.name)}
-                      className="w-full py-2.5 bg-gdg-green hover:bg-gdg-green-hover text-white text-xs font-extrabold rounded-xl transition-all shadow-md shadow-green-200 hover:scale-102"
+                      className="w-full py-2.5 bg-gdg-green hover:bg-gdg-green-hover text-white text-xs font-bold border-2 border-ink shadow-gdg-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
                     >
                       Save Track Settings
                     </button>
@@ -288,10 +302,8 @@ export const AdminPage: React.FC = () => {
             })}
           </div>
         </section>
-
       </div>
 
-      {/* Delete Project Confirmation Modal */}
       <ConfirmModal
         isOpen={Boolean(deleteConfirmProject)}
         title="Delete Project Submission"
@@ -314,7 +326,6 @@ export const AdminPage: React.FC = () => {
         onCancel={() => setDeleteConfirmProject(null)}
       />
 
-      {/* Toggle Voting Confirmation Modal */}
       <ConfirmModal
         isOpen={showVotingConfirm}
         title={votingClosed ? 'Re-open Public Voting' : 'Pause Live Voting'}
@@ -332,7 +343,7 @@ export const AdminPage: React.FC = () => {
           toggleVotingClosed(nextState);
           showToast(
             nextState ? 'Public voting has been paused.' : 'Public voting is now live!',
-            nextState ? 'warning' : 'success'
+            nextState ? 'warning' : 'success',
           );
           setShowVotingConfirm(false);
         }}

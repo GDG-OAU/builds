@@ -26,7 +26,7 @@ export function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
+        <div className="min-h-screen flex flex-col bg-white text-ink">
           <ToastWrapper />
           <Navbar />
           <main className="flex-1">

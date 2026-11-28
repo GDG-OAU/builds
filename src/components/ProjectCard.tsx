@@ -1,10 +1,17 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  LinkSquare02Icon,
+  SquareLock02Icon,
+  ThumbsUpIcon,
+  Tick01Icon,
+} from '@hugeicons/core-free-icons';
 import type { Project } from '../types';
 import { useApp } from '../context/AppContext';
-import { ThumbsUp, Check, Lock, ExternalLink } from 'lucide-react';
 import { getVotesCountForProject } from '../services/appState';
-import { COMMUNITY_THEMES, TOOL_THEMES } from '../utils/theme';
+import { COMMUNITY_THEMES } from '../utils/theme';
+import { GithubIcon } from './GithubIcon';
+import { GoogleToolLogo } from './GoogleToolLogo';
 
 interface ProjectCardProps {
   project: Project;
@@ -17,24 +24,19 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onOpenDetails
   const totalVotes = getVotesCountForProject(project.id, votes);
   const hasVoted = Boolean(
     user &&
-    votes.some(
-      (v) =>
-        v.projectId === project.id &&
-        (v.voterUid === user.uid || v.voterEmail.toLowerCase() === user.email.toLowerCase())
-    )
+      votes.some(
+        (v) =>
+          v.projectId === project.id &&
+          (v.voterUid === user.uid || v.voterEmail.toLowerCase() === user.email.toLowerCase()),
+      ),
   );
   const isOwn = Boolean(
     user &&
-    (project.submitterUid === user.uid ||
-      project.submitterEmail.toLowerCase() === user.email.toLowerCase())
+      (project.submitterUid === user.uid ||
+        project.submitterEmail.toLowerCase() === user.email.toLowerCase()),
   );
 
-  const theme = COMMUNITY_THEMES[project.community] || {
-    color: '#4285F4',
-    bgLight: '#E8F0FE',
-    textDark: '#1E40AF',
-    border: '#93C5FD',
-  };
+  const theme = COMMUNITY_THEMES[project.community] || COMMUNITY_THEMES['Web Development'];
 
   const handleVote = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -42,57 +44,43 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onOpenDetails
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.18, ease: 'easeOut' }}
+    <article
       onClick={() => onOpenDetails(project)}
-      className="group bg-white rounded-2xl cursor-pointer flex flex-col h-full overflow-hidden border border-gray-200/90 hover:border-gray-300 hover:shadow-xl transition-all duration-200 shadow-xs"
+      className="group bg-white border-2 border-ink shadow-gdg-sm hover:shadow-gdg hover:-translate-y-0.5 cursor-pointer flex flex-col h-full overflow-hidden transition-all duration-150"
     >
-      {/* Vibrant Community Accent Top Stripe */}
-      <div className="h-1 w-full" style={{ backgroundColor: theme.color }} />
-
       {/* Thumbnail Frame */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-gray-100 border-b border-gray-100">
+      <div className="relative aspect-[16/10] overflow-hidden bg-surface border-b-2 border-ink">
         <img
           src={project.screenshotUrl}
           alt={project.title}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+          className="w-full h-full object-cover"
           onError={(e) => {
             (e.target as HTMLImageElement).src =
               'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&q=80';
           }}
         />
 
-        {/* Live Demo Pill Badge */}
         {project.demoUrl && (
           <div className="absolute top-2.5 right-2.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white/95 text-emerald-800 px-2.5 py-1 rounded-full backdrop-blur-xs border border-emerald-300 shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              LIVE DEMO
-              <ExternalLink className="w-2.5 h-2.5 opacity-70" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-pastel-green text-ink px-2.5 py-1 border-2 border-ink shadow-gdg-sm">
+              <span className="w-2 h-2 rounded-full bg-gdg-green border border-ink" />
+              <span>LIVE DEMO</span>
+              <HugeiconsIcon icon={LinkSquare02Icon} size={12} strokeWidth={2.5} />
             </span>
           </div>
         )}
       </div>
 
-      {/* Card Content */}
+      {/* Card Body */}
       <div className="flex flex-col flex-1 p-5">
-
-        {/* Community Track Header */}
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span
-            style={{
-              backgroundColor: theme.bgLight,
-              color: theme.textDark,
-            }}
-            className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-0.5 rounded-full shadow-2xs"
-          >
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-chip text-ink px-2.5 py-0.5 border-2 border-ink">
             <span
-              className="w-2 h-2 rounded-full shrink-0"
+              className="w-2 h-2 rounded-full border border-ink shrink-0"
               style={{ backgroundColor: theme.color }}
             />
-            {project.community}
+            <span className="truncate max-w-[190px]">{project.community}</span>
           </span>
 
           {project.githubUrl && (
@@ -101,66 +89,55 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onOpenDetails
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="text-gray-400 hover:text-gray-900 transition-colors p-1 rounded-md hover:bg-gray-100"
+              className="text-ink-muted hover:text-ink p-1 border-2 border-transparent hover:border-ink hover:bg-pastel-yellow transition-colors"
               title="View GitHub Repository"
+              aria-label="View GitHub Repository"
             >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-              </svg>
+              <GithubIcon className="w-4 h-4" />
             </a>
           )}
         </div>
 
-        {/* Title */}
-        <h3 className="font-extrabold text-base sm:text-lg text-gray-900 group-hover:text-gdg-blue transition-colors line-clamp-1 mb-1.5">
+        <h3 className="font-bold text-lg text-ink group-hover:text-link transition-colors line-clamp-1 mb-1.5">
           {project.title}
         </h3>
 
-        {/* Description */}
-        <p className="text-gray-600 text-xs sm:text-sm line-clamp-2 leading-relaxed mb-4 flex-1">
+        <p className="text-ink-muted text-sm line-clamp-2 leading-relaxed mb-4 flex-1">
           {project.description}
         </p>
 
-        {/* Authentic Google Tool Badges with Brand Colors */}
+        {/* Google Tool Chips with real logos */}
         <div className="flex flex-wrap gap-1.5 mb-5">
-          {project.googleTools.slice(0, 3).map((tool) => {
-            const toolTheme = TOOL_THEMES[tool];
-            return (
-              <span
-                key={tool}
-                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                  toolTheme ? toolTheme.pillClass : 'bg-gray-100 text-gray-700 border-gray-200'
-                }`}
-              >
-                {toolTheme && <span className={`w-1.5 h-1.5 rounded-full ${toolTheme.dotClass}`} />}
-                {tool}
-              </span>
-            );
-          })}
+          {project.googleTools.slice(0, 3).map((tool) => (
+            <span
+              key={tool}
+              className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-white text-ink px-2.5 py-1 border border-ink whitespace-nowrap"
+            >
+              <GoogleToolLogo tool={tool} className="w-3.5 h-3.5" />
+              <span>{tool}</span>
+            </span>
+          ))}
           {project.googleTools.length > 3 && (
-            <span className="text-[11px] font-bold text-gray-400 self-center px-1">
+            <span className="text-[11px] font-bold text-ink-muted self-center px-1">
               +{project.googleTools.length - 3} more
             </span>
           )}
         </div>
 
-        {/* Footer: Builder + Vote Action */}
-        <div className="flex items-center justify-between pt-3.5 border-t border-gray-100 mt-auto">
-          {/* Builder */}
+        {/* Footer: Builder + Vote */}
+        <div className="flex items-center justify-between pt-3.5 border-t-2 border-ink/10 mt-auto gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div
-              className="w-7 h-7 rounded-full text-white font-extrabold text-xs flex items-center justify-center shrink-0 shadow-xs"
+              className="w-7 h-7 rounded-full text-white font-bold text-xs flex items-center justify-center shrink-0 border-2 border-ink"
               style={{ backgroundColor: theme.color }}
             >
               {project.builderName.charAt(0).toUpperCase()}
             </div>
-            <span className="text-xs font-semibold text-gray-800 truncate">
-              {project.builderName}
-            </span>
+            <span className="text-xs font-bold text-ink truncate">{project.builderName}</span>
           </div>
 
-          {/* Upvote Pill Button */}
           <button
+            type="button"
             onClick={handleVote}
             disabled={isOwn || hasVoted || (votingClosed && !isAdmin)}
             title={
@@ -170,36 +147,40 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, onOpenDetails
                 ? 'You cannot vote for your own project'
                 : votingClosed
                 ? 'Voting is closed'
-                : 'Support this build'
+                : 'Vote for this build'
             }
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer shadow-xs ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border-2 border-ink transition-all cursor-pointer ${
               hasVoted
-                ? 'bg-emerald-600 text-white'
+                ? 'bg-gdg-green text-white'
                 : isOwn || (votingClosed && !isAdmin)
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-gray-100 hover:bg-gray-200 text-gray-800 active:scale-95'
+                ? 'bg-surface text-ink-muted cursor-not-allowed opacity-60'
+                : 'bg-pastel-yellow hover:bg-gdg-yellow text-ink shadow-gdg-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
             }`}
           >
             {hasVoted ? (
-              <>
-                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{totalVotes}</span>
-              </>
+              <HugeiconsIcon icon={Tick01Icon} size={14} strokeWidth={2.5} />
             ) : votingClosed && !isAdmin ? (
-              <>
-                <Lock className="w-3 h-3 opacity-60" />
-                <span>{totalVotes}</span>
-              </>
+              <HugeiconsIcon icon={SquareLock02Icon} size={14} strokeWidth={2.25} />
             ) : (
-              <>
-                <ThumbsUp className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="font-bold">{totalVotes}</span>
-              </>
+              <HugeiconsIcon icon={ThumbsUpIcon} size={14} strokeWidth={2.25} />
+            )}
+            <span>
+              {hasVoted
+                ? 'Voted'
+                : votingClosed && !isAdmin
+                ? 'Closed'
+                : isOwn
+                ? 'Yours'
+                : 'Vote'}
+            </span>
+            {(isAdmin || votingClosed) && (
+              <span className="font-mono text-[11px] pl-1 border-l border-current/30">
+                {totalVotes}
+              </span>
             )}
           </button>
         </div>
-
       </div>
-    </motion.div>
+    </article>
   );
 };

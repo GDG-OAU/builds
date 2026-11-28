@@ -4,146 +4,83 @@
 
 @layer base {
   :root {
-    --color-green: #188038;
-    --color-blue: #4285F4;
-    --color-red: #EA4335;
-    --color-yellow: #FBBC04;
+    --gdg-blue: #4285f4;
+    --gdg-red: #ea4335;
+    --gdg-yellow: #fbbc04;
+    --gdg-green: #34a853;
+    --ink: #202124;
+    --ink-muted: #5f6368;
+    --link: #1a73e8;
+    --bg-blue: #c4ecf6;
+    --bg-yellow: #ffe7a5;
+    --bg-pink: #f8d8d8;
+    --bg-green: #ccf6c5;
+    --off-white: #f0f0f0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus,
+  a:focus,
+  input:focus,
+  textarea:focus {
+    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #202124;
+    outline-offset: 2px;
   }
 
   body {
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    @apply bg-white text-gray-900 antialiased;
+    font-family: 'Google Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #ffffff;
+    color: #202124;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4 {
-    font-family: 'Space Grotesk', sans-serif;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Google Sans', system-ui, sans-serif;
     letter-spacing: -0.025em;
   }
 
-  code, .mono {
-    font-family: 'Roboto Mono', monospace;
+  code,
+  .mono {
+    font-family: 'Roboto Mono', ui-monospace, monospace;
   }
 }
 
-/* GDG 4-color accent top/bottom bar */
 .gdg-bar {
-  background: linear-gradient(90deg, #4285F4 0% 25%, #EA4335 25% 50%, #FBBC04 50% 75%, #188038 75% 100%);
-}
-
-/* Light Graph Grid from inspo */
-.inspo-grid {
-  background-color: #ffffff;
-  background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
-  background-size: 42px 42px;
-}
-
-.subtle-grid {
-  background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-
-/* Navbar glass effect */
-.nav-frosted {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.text-balance {
-  text-wrap: balance;
-}
-
-.stat-number {
-  font-family: 'Roboto Mono', monospace;
-  font-variant-numeric: tabular-nums;
+  background: linear-gradient(
+    90deg,
+    #4285f4 0% 25%,
+    #ea4335 25% 50%,
+    #fbbc04 50% 75%,
+    #34a853 75% 100%
+  );
 }
 
 ::selection {
-  background: #188038;
-  color: white;
-}
-
-/* Explicit high-specificity utility overrides for GDG Brand colors */
-@layer utilities {
-  .bg-gdg-green {
-    background-color: #188038 !important;
-  }
-  .bg-gdg-green-hover:hover {
-    background-color: #137333 !important;
-  }
-  .bg-gdg-green-light {
-    background-color: #E6F4EA !important;
-  }
-  .bg-gdg-blue {
-    background-color: #4285F4 !important;
-  }
-  .bg-gdg-blue-hover:hover {
-    background-color: #3367D6 !important;
-  }
-  .bg-gdg-blue-light {
-    background-color: #E8F0FE !important;
-  }
-  .bg-gdg-red {
-    background-color: #EA4335 !important;
-  }
-  .bg-gdg-red-hover:hover {
-    background-color: #D93025 !important;
-  }
-  .bg-gdg-red-light {
-    background-color: #FCE8E6 !important;
-  }
-  .bg-gdg-yellow {
-    background-color: #FBBC04 !important;
-  }
-  .bg-gdg-yellow-hover:hover {
-    background-color: #F29900 !important;
-  }
-  .bg-gdg-yellow-light {
-    background-color: #FEF7E0 !important;
-  }
-  .text-gdg-blue {
-    color: #4285F4 !important;
-  }
-  .text-gdg-green {
-    color: #188038 !important;
-  }
-  .text-gdg-red {
-    color: #EA4335 !important;
-  }
-  .text-gdg-yellow {
-    color: #B06000 !important;
-  }
-  .bg-track-web {
-    background-color: #4285F4 !important;
-  }
-  .bg-track-ml {
-    background-color: #188038 !important;
-  }
-  .bg-track-mobile {
-    background-color: #D97706 !important;
-  }
-  .bg-track-cyber {
-    background-color: #EA4335 !important;
-  }
-  .bg-track-design {
-    background-color: #DB2777 !important;
-  }
-  .bg-track-game {
-    background-color: #7C3AED !important;
-  }
-  .bg-track-pm {
-    background-color: #0D9488 !important;
-  }
-  .bg-track-research {
-    background-color: #0284C7 !important;
-  }
-  .bg-track-quantum {
-    background-color: #4F46E5 !important;
-  }
+  background: #ffe7a5;
+  color: #202124;
 }
