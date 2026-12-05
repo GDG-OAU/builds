@@ -26,7 +26,6 @@
 - Smaller first load: pages other than the home page load on demand, and the Better Auth client library is gone from the browser bundle.
 
 ### Added
-- GitHub Actions production deploy workflow (`.github/workflows/deploy.yml`) that runs `pnpm verify` and deploys to Cloudflare Workers on every push to `main`.
 - Autonomous Google Sheets blind-judging sync (`src/server/lib/googleSheets.ts`, `docs/GOOGLE_SHEETS.md`, `.dev.vars.example`): zero-dependency Web Crypto RS256 service-account sync that auto-pushes in the background on Final submission (with a direct **Judging Sheet ↗** link on `/admin`). Writes team project columns `A-I` as `RAW` (no student PII, formula-injection safe) and installs `=SUM` Total (`/100`) formulas in `N` without ever overwriting judge grades in `J-O`.
 - Made partner screenshot approval strictly optional and invisible in the participant UI (`Register.tsx`), so full teams can submit freely without waiting for screenshot approval.
 - Simplified navbar (`src/web/components/Shell.tsx`): removed non-clickable avatar/name; shows clickable **Admin** pill for admins, clickable team name pill (to `/register`) for team members, and **My registration** for solo registrants, alongside Sign out.

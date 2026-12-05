@@ -8,7 +8,13 @@ export default defineConfig({
     cloudflareTest(async () => ({
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
-        bindings: { TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, "drizzle")) },
+        bindings: {
+          TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, "drizzle")),
+          BETTER_AUTH_URL: "http://localhost:5173",
+          BETTER_AUTH_SECRET: "vitest-throwaway-secret-not-used-outside-tests",
+          GOOGLE_CLIENT_ID: "vitest-client-id",
+          GOOGLE_CLIENT_SECRET: "vitest-client-secret",
+        },
       },
     })),
   ],
