@@ -1,21 +1,37 @@
 {
-  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "builds",
-  "main": "./worker/index.ts",
+  "main": "./src/server/worker.ts",
   "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
   "assets": {
-    "directory": "./dist",
-    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/", "/gallery", "/leaderboard", "/submit"]
+    "binding": "ASSETS",
+    // The Worker runs first for everything except hashed build files: the API, link previews,
+    // and security headers (CSP, no framing) on every page.
+    "run_worker_first": ["/*", "!/assets/*"]
   },
-  "routes": [
+  "d1_databases": [
     {
-      "pattern": "build.gdgoau.com",
-      "custom_domain": true
+      "binding": "DB",
+      "database_name": "gdg-builds",
+      "database_id": "e36760a0-f1a9-43ec-802d-38b071db538f",
+      "migrations_dir": "drizzle"
     }
   ],
-  "build": {
-    "command": "pnpm build"
-  }
+  "r2_buckets": [{ "binding": "PROOFS", "bucket_name": "gdg-builds-proofs" }],
+  // SEC-6. Keyed by user id (by IP only for sign-in), because a whole venue shares one campus IP.
+  "ratelimits": [
+    { "name": "RL_AUTH", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } },
+    { "name": "RL_WRITE", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+    { "name": "RL_UPLOAD", "namespace_id": "1003", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_EXPORT", "namespace_id": "1004", "simple": { "limit": 10, "period": 60 } }
+  ],
+  // Secrets (set with `wrangler secret put`, locally in .dev.vars):
+  // BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+  "vars": {
+    "BETTER_AUTH_URL": "https://build.gdgoau.com"
+  },
+  "routes": [{ "pattern": "build.gdgoau.com", "custom_domain": true }]
 }

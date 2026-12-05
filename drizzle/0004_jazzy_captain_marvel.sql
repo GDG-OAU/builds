@@ -1,0 +1,1 @@
+ALTER TABLE `submissions` ADD `finalized_at` integer;

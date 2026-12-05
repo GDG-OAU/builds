@@ -1,0 +1,70 @@
+# Setup and deploy
+
+## 1. Google sign-in (once)
+
+In Google Cloud Console, open **APIs & Services > Credentials > Create credentials > OAuth client ID**, type **Web application**.
+
+Authorized JavaScript origins:
+- `http://localhost:5173`
+- `https://build.gdgoau.com`
+
+Authorized redirect URIs:
+- `http://localhost:5173/api/auth/callback/google`
+- `https://build.gdgoau.com/api/auth/callback/google`
+
+Copy the client ID and secret. Never paste them in chat, issues or code.
+
+## 2. Local development
+
+```bash
+cp .dev.vars.example .dev.vars
+```
+
+Fill in `.dev.vars` (secret from `openssl rand -base64 32`, the Google values, your admin emails). Then:
+
+```bash
+pnpm db:migrate:local
+```
+
+```bash
+pnpm dev
+```
+
+## 3. Cloudflare (once)
+
+```bash
+pnpm wrangler d1 create gdg-builds
+```
+
+Put the `database_id` it prints into `wrangler.jsonc` under `d1_databases`. Then set the secrets, one at a time:
+
+```bash
+pnpm wrangler secret put BETTER_AUTH_SECRET
+```
+
+```bash
+pnpm wrangler secret put GOOGLE_CLIENT_ID
+```
+
+```bash
+pnpm wrangler secret put GOOGLE_CLIENT_SECRET
+```
+
+Create the private bucket for signup screenshots:
+
+```bash
+pnpm wrangler r2 bucket create gdg-builds-proofs
+```
+
+After the first deploy and migration, sign in once with Google, then make yourself the first super admin (owner approval, it touches production):
+
+```bash
+pnpm role:grant your-google-email@gmail.com --remote
+```
+
+## 4. Each deploy (from `main` only)
+
+1. If the pull request added migrations and the owner approved: `pnpm db:migrate:remote`.
+2. `pnpm run deploy`.
+3. Open the live site, sign in, and check the pages you changed.
+4. If something is broken: `pnpm wrangler rollback`, then investigate.

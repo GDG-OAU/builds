@@ -1,0 +1,198 @@
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { createTeamSchema, joinTeamSchema, PROOF_MAX_BYTES, registerSchema, reviewProofSchema } from "../../../shared/registrations";
+import { getDb } from "../../db";
+import type { AppEnv } from "../../env";
+import { fail, readJson } from "../../lib/http";
+import { safeImageHeaders } from "../../lib/images";
+import { logEvent } from "../../lib/log";
+import { clientIp, requirePermission } from "../access/middleware";
+import { writeAudit } from "../access/service";
+import { requireUser } from "../auth/middleware";
+import { eventScope, visibleEventForRequest } from "../events/routes";
+import { runInBackground } from "../../lib/background";
+import {
+  createTeam,
+  exportCsv,
+  getInvitePreview,
+  getMyRegistration,
+  getStats,
+  joinTeam,
+  leaveTeam,
+  listParticipants,
+  readProofFor,
+  register,
+  replaceProof,
+  reviewProof,
+  type Refusal,
+} from "./service";
+import { readProof } from "./proofs";
+
+/** Mounted at /api/events/:slug/registration. */
+export const registrationRoutes = new Hono<AppEnv>();
+
+const REFUSALS: Record<Refusal, { status: 400 | 403 | 404 | 409; message: string }> = {
+  registration_closed: { status: 403, message: "Registration isn't open right now." },
+  already_registered: { status: 409, message: "You're already registered for this event." },
+  partner_email_taken: { status: 409, message: "Someone already registered with that email. Use the email you signed up with." },
+  not_registered: { status: 403, message: "Register for the event first." },
+  already_in_team: { status: 409, message: "You're already in a team. Leave it first to join another." },
+  team_name_taken: { status: 409, message: "That team name is taken. Try another." },
+  team_not_found: { status: 404, message: "That invite link doesn't work. Ask your team leader for a new one." },
+  team_full: { status: 409, message: "This invite link has expired. That team is already full." },
+  not_in_team: { status: 400, message: "You're not in a team." },
+  leader_has_members: { status: 409, message: "Your teammates need to leave before you can leave as leader." },
+  proof_already_approved: { status: 409, message: "Your screenshot is already approved." },
+  participant_not_found: { status: 404, message: "We couldn't find that person." },
+  proof_required: { status: 400, message: "Add a screenshot of your account as a valid PNG or JPG image under 1 MB." },
+  team_locked: { status: 409, message: "This team's project is final, so the team can't change anymore." },
+  proof_changed: { status: 409, message: "They uploaded a new screenshot. Look at the new one, then decide." },
+  own_proof: { status: 403, message: "Another organizer has to review your own screenshot." },
+};
+
+const BAD_PROOF = "Add a screenshot of your account as a valid PNG or JPG image under 1 MB.";
+
+/** Forms with a screenshot are bigger than the API's normal limit, so these routes set their own. */
+const proofBodyLimit = bodyLimit({
+  maxSize: PROOF_MAX_BYTES + 64 * 1024,
+  onError: (c) => fail(c, 413, "invalid_input", BAD_PROOF),
+});
+
+async function readForm(c: Context) {
+  try {
+    return await c.req.parseBody();
+  } catch {
+    return null;
+  }
+}
+
+function refuse(c: Context, reason: Refusal) {
+  const r = REFUSALS[reason];
+  const code = r.status === 404 ? "not_found" : r.status === 409 ? "conflict" : r.status === 403 ? "forbidden" : "invalid_input";
+  return fail(c, r.status, code, r.message);
+}
+
+const loadEvent = visibleEventForRequest;
+
+const NO_EVENT = "We couldn't find that event.";
+
+registrationRoutes.get("/stats", async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  c.header("Cache-Control", "public, max-age=15, stale-while-revalidate=60");
+  return c.json({ ok: true, stats: await getStats(getDb(c.env), event) });
+});
+
+registrationRoutes.use("*", requireUser);
+
+registrationRoutes.get("/", async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  return c.json({ ok: true, registration: await getMyRegistration(getDb(c.env), event, c.get("user")!) });
+});
+
+registrationRoutes.post("/", proofBodyLimit, async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const form = await readForm(c);
+  const input = registerSchema.safeParse(form ?? {});
+  if (!input.success) return fail(c, 400, "invalid_input", "Check your details and try again.");
+  const proof = await readProof(form?.proof);
+  const result = await register(getDb(c.env), c.env.PROOFS, event, c.get("user")!, input.data, proof);
+  if (!result.ok) return refuse(c, result.reason);
+  logEvent("registrations", "registered", { event: event.slug });
+  return c.json({ ok: true }, 201);
+});
+
+registrationRoutes.post("/proof", proofBodyLimit, async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const proof = await readProof((await readForm(c))?.proof);
+  if (!proof) return fail(c, 400, "invalid_input", BAD_PROOF);
+  const result = await replaceProof(getDb(c.env), c.env.PROOFS, event, c.get("user")!, proof);
+  if (!result.ok) return refuse(c, result.reason);
+  return c.json({ ok: true });
+});
+
+registrationRoutes.post("/team", async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const input = await readJson(c, createTeamSchema);
+  if (!input) return fail(c, 400, "invalid_input", "Team names are 2 to 40 characters.");
+  const result = await createTeam(getDb(c.env), event, c.get("user")!, input.name);
+  if (!result.ok) return refuse(c, result.reason);
+  return c.json({ ok: true }, 201);
+});
+
+registrationRoutes.get("/invite/:code", async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const code = joinTeamSchema.safeParse({ code: c.req.param("code") });
+  const preview = code.success ? await getInvitePreview(getDb(c.env), event, code.data.code) : null;
+  if (!preview) return refuse(c, "team_not_found");
+  return c.json({ ok: true, invite: preview });
+});
+
+registrationRoutes.post("/join", async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const input = await readJson(c, joinTeamSchema);
+  if (!input) return refuse(c, "team_not_found");
+  const result = await joinTeam(getDb(c.env), event, c.get("user")!, input.code);
+  if (!result.ok) return refuse(c, result.reason);
+  return c.json({ ok: true, teamName: result.value });
+});
+
+registrationRoutes.post("/leave", async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const result = await leaveTeam(getDb(c.env), event, c.get("user")!, (key) =>
+    runInBackground(c, "registrations", () => c.env.PROOFS.delete(key)),
+  );
+  if (!result.ok) return refuse(c, result.reason);
+  return c.json({ ok: true });
+});
+
+registrationRoutes.get("/participants", requirePermission("registration:read", eventScope), async (c) => {
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  c.header("Cache-Control", "private, no-store");
+  return c.json({ ok: true, participants: await listParticipants(getDb(c.env), event) });
+});
+
+registrationRoutes.get("/export.csv", requirePermission("registration:export", eventScope), async (c) => {
+  const db = getDb(c.env);
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const csv = await exportCsv(db, event);
+  // Exports hold personal data, so every download is on the record.
+  await writeAudit(db, { id: c.get("user")!.id, ip: clientIp(c) }, "registration.export", event.id, { type: "event", id: event.id });
+  logEvent("registrations", "exported", { event: event.slug });
+  return c.body(csv, 200, {
+    "Content-Type": "text/csv; charset=utf-8",
+    "Content-Disposition": `attachment; filename="${event.slug}-registrations.csv"`,
+    "Cache-Control": "no-store",
+  });
+});
+
+registrationRoutes.get("/proofs/:participantId", requirePermission("proof:review", eventScope), async (c) => {
+  const db = getDb(c.env);
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const object = await readProofFor(db, c.env.PROOFS, event, c.req.param("participantId"), c.req.query("v"));
+  if (!object) return refuse(c, "participant_not_found");
+  return new Response(object.body, { status: 200, headers: safeImageHeaders(object.httpMetadata?.contentType ?? "application/octet-stream") });
+});
+
+registrationRoutes.post("/proofs/:participantId/review", requirePermission("proof:review", eventScope), async (c) => {
+  const db = getDb(c.env);
+  const event = await loadEvent(c);
+  if (!event) return fail(c, 404, "not_found", NO_EVENT);
+  const reviewer = { ...c.get("user")!, ip: clientIp(c) };
+  const input = await readJson(c, reviewProofSchema);
+  if (!input) return fail(c, 400, "invalid_input", "Choose approve or reject.");
+  const result = await reviewProof(db, event, reviewer, c.req.param("participantId"), input.status, input.proofVersion);
+  if (!result.ok) return refuse(c, result.reason);
+  logEvent("registrations", "proof reviewed", { event: event.slug, status: input.status });
+  return c.json({ ok: true });
+});

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <radialGradient id="rHead" cx="35%" cy="28%" r="70%">
+      <stop offset="0%" stop-color="#FF9E96"/>
+      <stop offset="42%" stop-color="#EA4335"/>
+      <stop offset="100%" stop-color="#B31B12"/>
+    </radialGradient>
+    <linearGradient id="rBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F26E63"/>
+      <stop offset="55%" stop-color="#D93025"/>
+      <stop offset="100%" stop-color="#9A160E"/>
+    </linearGradient>
+    <linearGradient id="rSteel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5E9F0"/>
+      <stop offset="50%" stop-color="#9AA0A6"/>
+      <stop offset="100%" stop-color="#4B5056"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="14" cy="31.5" rx="7.5" ry="2.2" fill="#202124" fill-opacity="0.22"/>
+  <circle cx="9.8" cy="31.2" r="1.4" fill="#202124" fill-opacity="0.45"/>
+  <path d="M16.4 20.6 L10.2 30.8 L11.5 31.3 L18.5 22.1 Z" fill="url(#rSteel)" stroke="#202124" stroke-width="1.1" stroke-linejoin="round"/>
+  <ellipse cx="19.5" cy="19.8" rx="6.6" ry="4.1" transform="rotate(34 19.5 19.8)" fill="url(#rBody)" stroke="#202124" stroke-width="1.5"/>
+  <path d="M17.2 15.2 L23.5 19.4 L26.4 13.8 L20.4 9.8 Z" fill="url(#rBody)" stroke="#202124" stroke-width="1.4" stroke-linejoin="round"/>
+  <ellipse cx="24.2" cy="11.2" rx="7.6" ry="5.1" transform="rotate(34 24.2 11.2)" fill="url(#rHead)" stroke="#202124" stroke-width="1.6"/>
+  <ellipse cx="22.8" cy="9.2" rx="3.4" ry="1.5" transform="rotate(30 22.8 9.2)" fill="#FFFFFF" fill-opacity="0.72"/>
+</svg>

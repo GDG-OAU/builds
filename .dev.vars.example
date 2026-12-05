@@ -1,0 +1,15 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+BETTER_AUTH_URL=http://localhost:5173
+# Any long random string: openssl rand -base64 32
+BETTER_AUTH_SECRET=
+# From Google Cloud Console > APIs & Services > Credentials > OAuth client (Web application)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Optional: Autonomous Google Sheets blind-judging sync (see docs/GOOGLE_SHEETS.md)
+# Create a Service Account in Google Cloud Console, enable Google Sheets API, and share your Sheet with client_email as Editor.
+GOOGLE_SHEETS_CLIENT_EMAIL=
+GOOGLE_SHEETS_PRIVATE_KEY=
+GOOGLE_SHEETS_SPREADSHEET_ID=
+# Optional tab name (defaults to Judging)
+GOOGLE_SHEETS_TAB_NAME=Judging

@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+/*
+ * The GDG on Campus OAU design kit: white pages, ink borders, hard offset shadows, pastel sections.
+ * Same look as gdgoau.com. Use these tokens, never one-off colours (UI-1).
+ */
+@theme {
+  --font-sans: "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+
+  --color-ink: #202124;
+  --color-ink-muted: #5f6368;
+  --color-ink-black: #1e1e1e;
+  --color-link: #1a73e8;
+  --color-surface: #f0f0f0;
+  --color-chip: #e8f6fa;
+
+  --color-pastel-blue: #c4ecf6;
+  --color-pastel-yellow: #ffe7a5;
+  --color-pastel-pink: #f8d8d8;
+  --color-pastel-green: #ccf6c5;
+
+  --color-gdg-blue: #4285f4;
+  --color-gdg-blue-hover: #1a73e8;
+  --color-gdg-red: #ea4335;
+  --color-gdg-yellow: #fbbc04;
+  --color-gdg-yellow-hover: #f29900;
+  --color-gdg-green: #34a853;
+  --color-gdg-green-hover: #188038;
+
+  /* Status, readable on white (AA) */
+  --color-ok: #137333;
+  --color-ok-bg: #ccf6c5;
+  --color-wait: #202124;
+  --color-wait-bg: #ffe7a5;
+  --color-bad: #c5221f;
+  --color-bad-bg: #f8d8d8;
+
+  --shadow-gdg-sm: 3px 3px 0 0 #202124;
+  --shadow-gdg: 4px 4px 0 0 #202124;
+  --shadow-gdg-lg: 6px 6px 0 0 #202124;
+  --shadow-gdg-blue: 4px 4px 0 0 #4285f4;
+  --shadow-gdg-yellow: 4px 4px 0 0 #fbbc04;
+  --shadow-gdg-red: 4px 4px 0 0 #ea4335;
+  --shadow-gdg-green: 4px 4px 0 0 #34a853;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --shadow-gdg: 6px 6px 0 0 #202124;
+    --shadow-gdg-lg: 8px 8px 0 0 #202124;
+    --shadow-gdg-blue: 6px 6px 0 0 #4285f4;
+    --shadow-gdg-yellow: 6px 6px 0 0 #fbbc04;
+    --shadow-gdg-red: 6px 6px 0 0 #ea4335;
+    --shadow-gdg-green: 6px 6px 0 0 #34a853;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.025em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-pastel-yellow);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Page width and side gutters. Sections that run edge to edge put this inside. */
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  /* Small label above a section heading. */
+  .eyebrow {
+    @apply font-mono text-xs font-bold tracking-wider text-link uppercase;
+  }
+
+  /* A bordered white card with the hard shadow. */
+  .panel {
+    @apply border-2 border-ink bg-white shadow-gdg;
+  }
+
+  /* Design-kit card: solid, calm, no hover jump. Pair with a rotating shadow-gdg-* class. */
+  .card-gdg {
+    @apply rounded-2xl border-2 border-ink bg-white sm:rounded-3xl;
+  }
+
+  .card-ink {
+    @apply rounded-2xl border-2 border-ink bg-ink text-white sm:rounded-3xl;
+  }
+  .card-ink :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  /* OAU Oduduwa Hall ink drawing tucked into the hero corner, fading upward. */
+  .hero-hall {
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+  }
+
+  /* Realistic brushed metal podium plaques (Gold, Silver, Bronze) with diagonal reflection sheen. */
+  .podium-metal {
+    @apply relative overflow-hidden rounded-2xl border-2 border-ink text-ink sm:rounded-3xl;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.78),
+      inset 0 -4px 0 rgba(32, 33, 36, 0.16),
+      var(--shadow-gdg);
+  }
+  .podium-metal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      118deg,
+      transparent 16%,
+      rgba(255, 255, 255, 0.58) 38%,
+      rgba(255, 255, 255, 0.14) 47%,
+      transparent 58%,
+      rgba(255, 255, 255, 0.28) 76%,
+      transparent 86%
+    );
+  }
+  .podium-metal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  }
+
+  .podium-gold {
+    background: linear-gradient(135deg, #fff4bd 0%, #f9cf46 28%, #ffe993 52%, #e6aa19 78%, #f8cf4e 100%);
+  }
+  .podium-silver {
+    background: linear-gradient(135deg, #f8fafc 0%, #cfd7e0 28%, #ffffff 52%, #aeb8c4 78%, #dde3ea 100%);
+  }
+  .podium-bronze {
+    background: linear-gradient(135deg, #fae0c8 0%, #dc9965 28%, #f3c8a4 52%, #c57e4a 78%, #e2a270 100%);
+  }
+
+  /* Small bordered mono pill, like "GDG on Campus OAU • with Novac". */
+  .badge {
+    @apply inline-flex flex-wrap items-center justify-center gap-2 rounded-full border-2 border-ink bg-white px-4 py-1.5 font-mono text-[11px] font-bold tracking-wider text-ink uppercase shadow-gdg-sm sm:text-xs;
+  }
+
+  .btn-primary,
+  .btn-amber,
+  .btn-quiet,
+  .btn-green {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 border-2 border-ink px-5 text-sm font-bold transition-colors sm:min-h-12 sm:px-6 sm:text-base;
+    @apply active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none;
+  }
+  /* Ink button with the blue shadow. */
+  .btn-primary {
+    @apply bg-ink text-white shadow-gdg-blue hover:bg-ink-black;
+  }
+  .btn-amber {
+    @apply bg-gdg-yellow text-ink shadow-gdg hover:bg-gdg-yellow-hover;
+  }
+  .btn-quiet {
+    @apply bg-white text-ink shadow-gdg hover:bg-pastel-blue;
+  }
+  /* Green CTA on dark ink cards; ink text keeps >5:1 AA contrast on #34a853. */
+  .btn-green {
+    @apply bg-gdg-green text-ink shadow-gdg-yellow hover:bg-pastel-green;
+  }
+
+  .field {
+    @apply min-h-11 w-full border-2 border-ink bg-white px-4 py-3 text-base text-ink placeholder:text-ink-muted/70;
+    @apply focus-visible:bg-chip focus-visible:outline-none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,69 @@
+# Changelog
+
+## Unreleased
+
+### Changed
+- Rewrote the app as a modular monolith on one Cloudflare Worker: Hono API, D1 database through Drizzle, Google sign-in through Better Auth, React with Tailwind v4.
+- Events are now data. Each hackathon has its own tracks, dates, scoring and organizers. The home page shows the current event (the newest live one, else the last closed one), so there are no per-event links.
+- Admin rights are checked on the server through roles (super admin, organizer, judge) and one permission gate, instead of a list in the frontend.
+
+### Security
+- Rate limits on every write, upload, export and sign-in call (Workers Rate Limiting, keyed by user id so a shared campus IP is fine). Over the limit answers 429 with a plain message.
+- Only the Better Auth routes we use are reachable. Profile edits through Better Auth (like changing your name or picture) now answer 404. OAuth tokens are stored encrypted.
+- A team whose project is final is locked: nobody can join, leave or delete it.
+- Screenshot reviews approve the exact file the organizer looked at. If the participant uploads a new one meanwhile, the review is refused and the organizer sees the new file. Organizers can't review their own screenshot.
+- Review, revoke and grant audit rows are written in the same transaction as the change. Two super admins removing each other at once can no longer leave none.
+- Invites to a Gmail are only picked up by a Google-verified address. Event staff lists no longer show super admin emails to organizers.
+- Every page now sends a Content Security Policy, no-framing and HSTS headers. API answers are `no-store` unless a route says otherwise.
+- Stricter image checks: every PNG chunk CRC, JPEG segment lengths, nothing after the end marker. Metadata is scanned for HTML and scripts.
+- Sign-in return paths reject backslashes and `//host` tricks. Event page paths reject `//`.
+- R2 keys use random ids, so two saves never share or delete each other's file. Replacing a project screenshot reads and updates in one transaction.
+- The judging sheet has one tab per event, and new teams are appended by Google, so two syncs can't overwrite each other's rows.
+
+### Performance
+- The ZIP export streams one file at a time (memory stays near one file), reads R2 four files ahead, and uses a CRC-32 that reads 8 bytes per step.
+- Fewer D1 round trips: one query loads a team with its project, the event is looked up once per request, `/me` and event details run their reads in parallel, public reads skip the session lookup, and link previews are cached for 30 seconds.
+- Smaller first load: pages other than the home page load on demand, and the Better Auth client library is gone from the browser bundle.
+
+### Added
+- GitHub Actions production deploy workflow (`.github/workflows/deploy.yml`) that runs `pnpm verify` and deploys to Cloudflare Workers on every push to `main`.
+- Autonomous Google Sheets blind-judging sync (`src/server/lib/googleSheets.ts`, `docs/GOOGLE_SHEETS.md`, `.dev.vars.example`): zero-dependency Web Crypto RS256 service-account sync that auto-pushes in the background on Final submission (with a direct **Judging Sheet ↗** link on `/admin`). Writes team project columns `A-I` as `RAW` (no student PII, formula-injection safe) and installs `=SUM` Total (`/100`) formulas in `N` without ever overwriting judge grades in `J-O`.
+- Made partner screenshot approval strictly optional and invisible in the participant UI (`Register.tsx`), so full teams can submit freely without waiting for screenshot approval.
+- Simplified navbar (`src/web/components/Shell.tsx`): removed non-clickable avatar/name; shows clickable **Admin** pill for admins, clickable team name pill (to `/register`) for team members, and **My registration** for solo registrants, alongside Sign out.
+- Layered caching: immutable cache for hashed `/assets/*`, 24h `stale-while-revalidate` for static brand/partner/OG images, `public, stale-while-revalidate` for anonymous event/stats APIs (`private, no-store` for signed-in users), and 5-minute TanStack Query `staleTime` for event details.
+- Full error masking across the Worker (`src/server/worker.ts`), Better Auth routes (`src/server/modules/auth/routes.ts`), and client API (`safeErrorMessage` in `src/web/lib/api.ts`) so Cloudflare, D1, Drizzle, or OAuth provider errors never leak to users.
+- Immediate logout revocation (`POST /api/auth/logout`): revokes every D1 session row for the user, wipes stored OAuth access/refresh/id tokens in one batch, clears the cookie immediately (zero grace window), and prunes expired sessions in the background via `waitUntil`.
+- Optimistic instant UI updates for Sign out, Proof Approve/Reject, Admin Add/Remove, and Leave/Delete Team, plus `staleTime` caching, React 19 dialog ref callbacks (removing unnecessary `useEffect`s), and non-blocking `waitUntil` R2 cleanup for replaced screenshots.
+- Strict image upload security (`SEC-10`): server validates genuine PNG/JPEG binary signature, structure (`IHDR`/`IEND`, `SOI`/`EOI`), and polyglot markers, enforces a 1 MB asset cap, and serves private images with sandbox CSP; browser fast-compresses uploads over 1 MB via `OffscreenCanvas` before sending.
+- Hero polish: GDG 4-colour `2026` (red `2`, blue `0`, green `2`, yellow `6`), admin-only Hero & Closing CTAs (hides team registration prompts for admins), right-aligned numbers and uniform box sizing across the Admin Dashboard.
+- Custom `CustomSelect` dropdown component (`src/web/components/CustomSelect.tsx`) enforced via `UI-5`, long search bar with right-aligned filter dropdown on `/admin`, unified Admins list (pre-added Gmail accounts appear immediately and update with their Google name on first sign-in), and role-scoped dashboard/ZIP export (Organizers see and export submitted projects only; Super Admins see everything and can download submitted-only or all teams `.zip`).
+- Simple Admin Dashboard at `/admin` built for 300+ participants and 100+ teams: **Teams & projects** grid (click any team to inspect its full submission, links, project screenshot, and members/proofs), **Registrations** proof-review queue, **Admins** Gmail manager, and a streaming **Download all (.zip)** export (`/api/events/:slug/submission/export.zip`) structured folder-by-folder per team.
+- Pre-granted admin Gmail invites (`pending_role_grants`, migration `0005`): add any Gmail before they've ever signed in, auto-claim their role on first Google sign-in, and automatically redirect admins straight to `/admin` via `/auth/done`.
+- Draft vs. final project submission locking (`submissions.finalized_at`, migration `0004`): teams can save and edit drafts until the event deadline, then click **Final submission** (confirmed via `ConfirmDialog`) to permanently lock their submission in a read-only summary view.
+- Reusable `ConfirmDialog` component (`src/web/components/ConfirmDialog.tsx`) used for Sign out, Delete team, and Leave team, plus code rule `UI-5` (`scripts/check.ts`) blocking native browser `alert`, `confirm`, and `prompt` dialogs across `src/web/`.
+- `auth`, `events`, `registrations` and `access` modules with tests.
+- Registration with teams of three: the leader creates a team and shares an invite link.
+- A required screenshot of the sponsor account on registration, stored privately, approved or rejected by organizers.
+- Roles and permissions with an append-only audit log, and `pnpm role:grant` for the first super admin.
+- Organizer page at `/admin`: every registration, filtered by screenshot status, with search, a screenshot viewer that shows the email to match, approve or reject (keys A and R), and CSV download.
+- URL-only team invite flow on `/register` and `/join/:code`: removed manual "Join a team" code entry, added single "Start a team" step that generates a copyable invite URL for 2 teammates, auto-joins invited teammates immediately after registration, and expires the link automatically once the team reaches 3 members.
+- 3D GDG-coloured pushpin graphics on the Official Schedule, 3-across scaled mobile metallic prize podium, streamlined `/register` details (removed department and level, single Phone number field with "WhatsApp number preferred." aligned beside Full name), and a Yes/No confirmation modal on Sign out.
+- NDPA 2023 compliant Privacy Policy page at `/privacy` (including non-confidential hackathon ideas clause) plus a mandatory Privacy Policy consent modal gating all Google sign-in buttons.
+- `projects` module (`submissions` table, Drizzle migration `0001`, private R2 screenshot upload, API routes under `/api/events/:slug/submission`, and tests) plus `/submit` page for full teams of 3 (project name, 3 questions: About, Why, partner API integration, live link, presentation link, optional GitHub URL, and project screenshot).
+- Signed-in team name badge in the navbar, `/register` (including invited team preview via `/join/:code`), and `/submit`.
+- Shared official 4-colour Google G logo across navbar, `/register`, `/submit`, and `/join/:code` buttons, with plain error feedback when Google sign-in isn't configured.
+- Landing page in the GDG on Campus OAU look: minimal hero with OAU hall artwork, About the challenge brief, 4-step registration flow, official Dec 7 to 19 schedule, judging criteria, numbered rules, metallic Gold/Silver/Bronze prize podium with merch strip, FAQ accordion and scaled mobile layout with static cards.
+- `GET /api/events/current` for the event on the home page. The slug `current` is reserved.
+- First database migration (`drizzle/0000`), Worker types and the test setup (`vitest.config.ts`).
+- Code rule DATA-6: never compare D1 `meta.changes` to exactly 1.
+- New link-preview images for the site, the gallery, the leaderboard and Builders Jam, with the GDG logo. Events can set their own with `content.ogImagePath`, rendered by `scripts/render-og.sh`.
+- README in the same shape as our other projects: preview image, badges, quick start, scripts and docs.
+- `RULE.md`, `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOY.md`.
+- `pnpm verify` (types, code rules, lint, tests, build), git hooks for branch and commit rules, CI on every pull request.
+
+### Fixed
+- A team leader leaving an empty team was told the team still had members, though the team was deleted. D1 counts the cascaded member row in `meta.changes`.
+
+### Removed
+- Firebase and browser-stored data. Projects, votes and leaderboards come back as server modules.
+- Unused packages from the old site: canvas-confetti, framer-motion, clsx and tailwind-merge.

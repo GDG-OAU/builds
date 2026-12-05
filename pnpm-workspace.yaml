@@ -1,6 +1,13 @@
 packages:
   - '.'
 
+# One Cloudflare runtime for every tool. Pinned so a dependency can never pull a second
+# copy of the ~40 MB runtime.
+overrides:
+  wrangler: 4.171.0
+  miniflare: 5.20261201.0-beta
+  workerd: 1.20261201.1
+
 allowBuilds:
-  '@firebase/util': true
-  protobufjs: true
+  workerd: true
+  esbuild: true
