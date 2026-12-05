@@ -1,0 +1,28 @@
+{
+  "slug": "example-hackathon",
+  "name": "Example Hackathon",
+  "tagline": "Build something people on campus will pay for.",
+  "status": "live",
+  "registrationOpen": true,
+  "teamSize": 3,
+  "startsAt": "2026-12-07T08:00:00.000Z",
+  "endsAt": "2026-12-19T18:00:00.000Z",
+  "partnerSignup": { "name": "Sponsor", "url": "https://example.com/register" },
+  "content": {
+    "hostName": "GDG on Campus OAU",
+    "theme": "Solve a real campus problem with a product that collects payments.",
+    "about": "Teams of three build and demo a working product. Judges look at the problem, how well it works, and how real the payment flow is.",
+    "rules": ["Teams of exactly 3. No solo entries.", "Every team member signs up on the sponsor's platform with our link."],
+    "prizes": [
+      { "label": "1st", "amount": "₦0", "note": "" },
+      { "label": "Judges' choice", "amount": "₦0", "note": "" }
+    ],
+    "schedule": [
+      { "title": "Info session", "at": "2026-12-07T16:00:00.000Z", "description": "" },
+      { "title": "Judging", "at": "2026-12-16T09:00:00.000Z", "endsAt": "2026-12-18T18:00:00.000Z", "description": "" }
+    ],
+    "sponsors": [{ "name": "Sponsor", "url": "https://example.com" }],
+    "ogImagePath": null
+  },
+  "tracks": []
+}

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Same checks as CI. Never skip with --no-verify; if a check is wrong, fix the check.
+set -e
+branch=$(git rev-parse --abbrev-ref HEAD)
+if [ "$branch" = "main" ]; then
+  echo "Never push to main. Branch, push, open a pull request (RULE.md GIT-1)." >&2
+  exit 1
+fi
+pnpm run verify

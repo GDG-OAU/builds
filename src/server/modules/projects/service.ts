@@ -1,0 +1,520 @@
+import { and, asc, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
+import type {
+  AdminTeamMember,
+  AdminTeamOverview,
+  AdminTeamsResponse,
+  MySubmissionResponse,
+  SubmissionInput,
+  TeamSubmission,
+} from "../../../shared/projects";
+import type { Db } from "../../db";
+import type { JudgingSheetRow } from "../../lib/googleSheets";
+import { imageExtension, putUploadedImage, type UploadedImage } from "../../lib/images";
+import type { ZipEntry } from "../../lib/zip";
+import { user } from "../auth/schema";
+import type { SessionUser } from "../auth/session";
+import type { events } from "../events/schema";
+import { participants, teamMembers, teams } from "../registrations/schema";
+import { submissions } from "./schema";
+
+type Event = typeof events.$inferSelect;
+type SubmissionRow = typeof submissions.$inferSelect;
+
+export type Refusal = "not_in_team" | "team_not_full" | "submissions_closed" | "screenshot_required" | "already_finalized";
+export type Outcome<T = void> = { ok: true; value: T } | { ok: false; reason: Refusal };
+
+const ok = <T>(value: T): Outcome<T> => ({ ok: true, value });
+const no = (reason: Refusal): Outcome<never> => ({ ok: false, reason });
+
+function submissionsOpen(event: Event): boolean {
+  if (event.status !== "live") return false;
+  if (event.endsAt && Date.now() > event.endsAt.getTime()) return false;
+  return true;
+}
+
+function toDto(row: SubmissionRow, teamName: string): TeamSubmission {
+  return {
+    id: row.id,
+    teamId: row.teamId,
+    teamName,
+    projectName: row.projectName,
+    about: row.about,
+    why: row.why,
+    partnerIntegration: row.partnerIntegration,
+    liveUrl: row.liveUrl,
+    presentationUrl: row.presentationUrl,
+    githubUrl: row.githubUrl,
+    hasScreenshot: Boolean(row.screenshotKey),
+    finalizedAt: row.finalizedAt ? row.finalizedAt.toISOString() : null,
+    submittedAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** The person's team, its size and its submission (if any) in one D1 round trip (SPEED-1). */
+async function loadTeamForUser(db: Db, eventId: string, userId: string) {
+  const row = await db
+    .select({
+      teamId: teams.id,
+      teamName: teams.name,
+      memberCount: sql<number>`(SELECT COUNT(*) FROM team_members m WHERE m.team_id = ${teams.id})`,
+      submission: getTableColumns(submissions),
+    })
+    .from(teamMembers)
+    .innerJoin(teams, eq(teams.id, teamMembers.teamId))
+    .leftJoin(submissions, eq(submissions.teamId, teams.id))
+    .where(and(eq(teamMembers.eventId, eventId), eq(teamMembers.userId, userId)))
+    .get();
+  return row ?? null;
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  const text = `${(err as { message?: unknown })?.message ?? ""} ${(err as { cause?: { message?: unknown } })?.cause?.message ?? ""}`;
+  return /UNIQUE constraint failed/i.test(text);
+}
+
+export async function getMySubmission(db: Db, event: Event, person: SessionUser): Promise<MySubmissionResponse> {
+  const team = await loadTeamForUser(db, event.id, person.id);
+  if (!team) return { submission: null, teamName: null, canSubmit: false, reason: "not_in_team" };
+
+  const existing = team.submission;
+  const isFull = team.memberCount >= event.teamSize;
+  const open = submissionsOpen(event);
+  const finalized = Boolean(existing?.finalizedAt);
+  const reason = !isFull ? "team_not_full" : finalized ? "already_finalized" : !open ? "submissions_closed" : null;
+
+  return {
+    submission: existing ? toDto(existing, team.teamName) : null,
+    teamName: team.teamName,
+    canSubmit: isFull && open && !finalized,
+    reason,
+  };
+}
+
+export async function upsertSubmission(
+  db: Db,
+  bucket: R2Bucket,
+  event: Event,
+  person: SessionUser,
+  input: SubmissionInput,
+  screenshot: UploadedImage | null,
+  finalize = false,
+  onDeleteStaleKey?: (key: string) => void,
+): Promise<Outcome<{ submission: TeamSubmission; created: boolean }>> {
+  const team = await loadTeamForUser(db, event.id, person.id);
+  if (!team) return no("not_in_team");
+  if (team.memberCount < event.teamSize) return no("team_not_full");
+  if (!submissionsOpen(event)) return no("submissions_closed");
+
+  let existing = team.submission;
+  if (existing?.finalizedAt) return no("already_finalized");
+  if (!existing && !screenshot) return no("screenshot_required");
+
+  // A random part in the key, so two saves can never share (and then delete) the same file.
+  const newKey = screenshot ? `submissions/${event.id}/${team.teamId}-${crypto.randomUUID()}.${imageExtension(screenshot.type)}` : null;
+  if (newKey && screenshot) await putUploadedImage(bucket, newKey, screenshot);
+  const dropNewFile = async () => {
+    if (newKey) await bucket.delete(newKey);
+  };
+
+  const now = new Date();
+  const fields = {
+    submittedByUserId: person.id,
+    projectName: input.projectName,
+    about: input.about,
+    why: input.why,
+    partnerIntegration: input.partnerIntegration,
+    liveUrl: input.liveUrl,
+    presentationUrl: input.presentationUrl,
+    githubUrl: input.githubUrl,
+    finalizedAt: finalize ? now : null,
+    updatedAt: now,
+  };
+
+  if (!existing) {
+    try {
+      const [row] = await db
+        .insert(submissions)
+        .values({ id: crypto.randomUUID(), eventId: event.id, teamId: team.teamId, screenshotKey: newKey!, createdAt: now, ...fields })
+        .returning();
+      return ok({ submission: toDto(row!, team.teamName), created: true });
+    } catch (err) {
+      if (!isUniqueViolation(err)) {
+        await dropNewFile();
+        throw err;
+      }
+      // A teammate saved first. Carry on as an edit of their draft.
+      existing = (await db.select().from(submissions).where(and(eq(submissions.eventId, event.id), eq(submissions.teamId, team.teamId))).get()) ?? null;
+      if (!existing) {
+        await dropNewFile();
+        throw err;
+      }
+    }
+  }
+
+  // Read the file being replaced in the same transaction as the update, so when two teammates save at
+  // once each removes exactly the file it replaced and none is left behind in R2.
+  const keyNow = db.select({ key: submissions.screenshotKey }).from(submissions).where(eq(submissions.id, existing.id));
+  const update = db
+    .update(submissions)
+    .set(newKey ? { ...fields, screenshotKey: newKey } : fields)
+    .where(and(eq(submissions.id, existing.id), isNull(submissions.finalizedAt)))
+    .returning();
+  const [[before], [row]] = await db.batch([keyNow, update]);
+
+  if (!row) {
+    await dropNewFile();
+    return no("already_finalized");
+  }
+
+  const oldKey = before?.key;
+  if (newKey && oldKey && oldKey !== newKey) {
+    if (onDeleteStaleKey) onDeleteStaleKey(oldKey);
+    else await bucket.delete(oldKey);
+  }
+  return ok({ submission: toDto(row, team.teamName), created: false });
+}
+
+export async function readMyScreenshot(db: Db, bucket: R2Bucket, eventId: string, person: SessionUser): Promise<R2ObjectBody | null> {
+  const key = (await loadTeamForUser(db, eventId, person.id))?.submission?.screenshotKey;
+  return key ? bucket.get(key) : null;
+}
+
+export async function readSubmissionScreenshot(db: Db, bucket: R2Bucket, eventId: string, submissionId: string): Promise<R2ObjectBody | null> {
+  const row = await db
+    .select({ screenshotKey: submissions.screenshotKey })
+    .from(submissions)
+    .where(and(eq(submissions.eventId, eventId), eq(submissions.id, submissionId)))
+    .get();
+  if (!row?.screenshotKey) return null;
+  return bucket.get(row.screenshotKey);
+}
+
+export async function listSubmissions(db: Db, eventId: string): Promise<TeamSubmission[]> {
+  const rows = await db
+    .select({ submission: submissions, teamName: teams.name })
+    .from(submissions)
+    .innerJoin(teams, eq(teams.id, submissions.teamId))
+    .where(eq(submissions.eventId, eventId))
+    .orderBy(desc(submissions.updatedAt));
+  return rows.map((r) => toDto(r.submission, r.teamName));
+}
+
+/** Blind-judging rows for Google Sheets export: project details and links only, no student PII. */
+export async function listJudgingSheetRows(db: Db, eventId: string): Promise<JudgingSheetRow[]> {
+  const list = await listSubmissions(db, eventId);
+  list.sort((a, b) => Number(Boolean(b.finalizedAt)) - Number(Boolean(a.finalizedAt)) || a.teamName.localeCompare(b.teamName));
+  return list.map((s) => ({
+    teamName: s.teamName,
+    projectName: s.projectName,
+    about: s.about,
+    why: s.why,
+    partnerIntegration: s.partnerIntegration,
+    liveUrl: s.liveUrl,
+    demoUrl: s.presentationUrl,
+    githubUrl: s.githubUrl ?? "",
+    status: s.finalizedAt ? "Finalized" : "Draft",
+  }));
+}
+
+function safeFilePart(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return cleaned.slice(0, 48) || "item";
+}
+
+function csvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return `"${safe.replaceAll('"', '""')}"`;
+}
+
+function extensionFromKey(key: string): string {
+  const match = /\.([a-z0-9]+)$/i.exec(key);
+  return match?.[1]?.toLowerCase() ?? "jpg";
+}
+
+const enc = new TextEncoder();
+
+/** Everything an organizer view or export needs about one event, in 3 parallel queries (built for 300+ participants). */
+async function loadRoster(db: Db, event: Event) {
+  const [teamRows, participantRows, submissionRows] = await Promise.all([
+    db.select().from(teams).where(eq(teams.eventId, event.id)).orderBy(asc(teams.name)),
+    db
+      .select({
+        id: participants.id,
+        userId: participants.userId,
+        fullName: participants.fullName,
+        googleEmail: user.email,
+        phone: participants.phone,
+        partnerEmail: participants.partnerEmail,
+        proofStatus: participants.proofStatus,
+        proofKey: participants.proofKey,
+        createdAt: participants.createdAt,
+        teamId: teamMembers.teamId,
+        teamName: teams.name,
+        leaderId: teams.leaderUserId,
+      })
+      .from(participants)
+      .innerJoin(user, eq(user.id, participants.userId))
+      .leftJoin(teamMembers, and(eq(teamMembers.eventId, event.id), eq(teamMembers.userId, participants.userId)))
+      .leftJoin(teams, eq(teams.id, teamMembers.teamId))
+      .where(eq(participants.eventId, event.id))
+      .orderBy(asc(participants.createdAt)),
+    db.select().from(submissions).where(eq(submissions.eventId, event.id)),
+  ]);
+  return { teamRows, participantRows, submissionRows };
+}
+
+type Roster = Awaited<ReturnType<typeof loadRoster>>;
+
+/** Last part of an R2 key: names one exact file, so a review applies to the screenshot that was seen. */
+const versionOf = (key: string | null) => (key ? key.slice(key.lastIndexOf("/") + 1) : null);
+
+function buildOverview(event: Event, roster: Roster, onlySubmitted: boolean): AdminTeamsResponse {
+  const membersByTeam = new Map<string, AdminTeamMember[]>();
+  let pendingProofs = 0;
+  for (const p of roster.participantRows) {
+    if (p.proofStatus === "pending") pendingProofs += 1;
+    if (!p.teamId) continue;
+    let list = membersByTeam.get(p.teamId);
+    if (!list) membersByTeam.set(p.teamId, (list = []));
+    list.push({
+      id: p.id,
+      userId: p.userId,
+      fullName: p.fullName,
+      googleEmail: p.googleEmail,
+      phone: p.phone,
+      partnerEmail: p.partnerEmail,
+      isLeader: p.leaderId === p.userId,
+      proofStatus: p.proofStatus,
+      hasProof: Boolean(p.proofKey),
+      proofVersion: versionOf(p.proofKey),
+    });
+  }
+
+  const subByTeam = new Map(roster.submissionRows.map((s) => [s.teamId, s]));
+  let fullTeams = 0;
+  let submittedTeams = 0;
+  let finalizedTeams = 0;
+
+  const overview: AdminTeamOverview[] = roster.teamRows.map((t) => {
+    const members = (membersByTeam.get(t.id) ?? []).sort((a, b) => Number(b.isLeader) - Number(a.isLeader));
+    const sub = subByTeam.get(t.id);
+    const isFull = members.length >= event.teamSize;
+    if (isFull) fullTeams += 1;
+    if (sub) submittedTeams += 1;
+    if (sub?.finalizedAt) finalizedTeams += 1;
+    return {
+      id: t.id,
+      name: t.name,
+      inviteCode: t.inviteCode,
+      createdAt: t.createdAt.toISOString(),
+      isFull,
+      members,
+      submission: sub ? toDto(sub, t.name) : null,
+    };
+  });
+
+  // Finalized first, then drafts, then unsubmitted; alphabetical inside each group.
+  const rank = (t: AdminTeamOverview) => (t.submission?.finalizedAt ? 0 : t.submission ? 1 : 2);
+  overview.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+
+  return {
+    stats: {
+      participants: roster.participantRows.length,
+      teams: overview.length,
+      fullTeams,
+      submittedTeams,
+      finalizedTeams,
+      pendingProofs,
+    },
+    teams: onlySubmitted ? overview.filter((t) => t.submission !== null) : overview,
+  };
+}
+
+export async function listTeamsOverview(db: Db, event: Event, options: { onlySubmitted?: boolean } = {}): Promise<AdminTeamsResponse> {
+  return buildOverview(event, await loadRoster(db, event), Boolean(options.onlySubmitted));
+}
+
+/** One file of the export: its bytes now, or an R2 key to read just before it is written. */
+type ExportItem = { name: string; data: Uint8Array } | { name: string; key: string };
+
+/** How many R2 reads run ahead of the writer. Keeps memory near (window + 1) MB while hiding R2 latency. */
+const PREFETCH_WINDOW = 4;
+
+async function* prefetched(items: ExportItem[], bucket: R2Bucket, modified: Date): AsyncGenerator<ZipEntry> {
+  const pending = new Map<number, Promise<Uint8Array | null>>();
+  let started = 0;
+  for (let i = 0; i < items.length; i++) {
+    for (; started < items.length && started <= i + PREFETCH_WINDOW; started++) {
+      const item = items[started]!;
+      if (!("key" in item)) continue;
+      const read = bucket.get(item.key).then(async (obj) => (obj ? new Uint8Array(await obj.arrayBuffer()) : null));
+      // If the download is cancelled, reads still in flight must not end up as unhandled rejections.
+      read.catch(() => undefined);
+      pending.set(started, read);
+    }
+    const item = items[i]!;
+    if (!("key" in item)) {
+      yield { name: item.name, data: item.data, modified };
+      continue;
+    }
+    const data = await pending.get(i)!;
+    pending.delete(i);
+    if (data) yield { name: item.name, data, modified };
+  }
+}
+
+/** Streams a structured archive of teams, members, project submissions, and screenshots from R2. */
+export async function* buildEventExportEntries(
+  db: Db,
+  bucket: R2Bucket,
+  event: Event,
+  options: { onlySubmitted?: boolean } = {},
+): AsyncGenerator<ZipEntry> {
+  const onlySubmitted = Boolean(options.onlySubmitted);
+  const roster = await loadRoster(db, event);
+  const overview = buildOverview(event, roster, onlySubmitted);
+
+  const includedTeamIds = new Set(overview.teams.map((t) => t.id));
+  const participantRows = onlySubmitted
+    ? roster.participantRows.filter((p) => p.teamId !== null && includedTeamIds.has(p.teamId))
+    : roster.participantRows;
+
+  const root = `${safeFilePart(event.slug)}-${onlySubmitted ? "submitted" : "all"}-export`;
+  const now = new Date();
+  const partnerName = event.partnerSignup?.name ?? "Partner";
+  const items: ExportItem[] = [];
+  const text = (name: string, body: string) => items.push({ name, data: enc.encode(body) });
+
+  text(
+    `${root}/README.txt`,
+    [
+      `${event.name} (${event.slug})`,
+      `Scope: ${onlySubmitted ? "Submitted projects only" : "All teams and participants"}`,
+      `Exported: ${now.toISOString()}`,
+      "",
+      `Participants in archive: ${participantRows.length}`,
+      `Teams in archive: ${overview.teams.length}`,
+      `Projects submitted: ${overview.stats.submittedTeams} (${overview.stats.finalizedTeams} finalized)`,
+      `Screenshots waiting review: ${overview.stats.pendingProofs}`,
+      "",
+      "Folders:",
+      "- participants.csv: registered participants included in this export",
+      "- teams-summary.csv: one row per team with project links and members",
+      "- teams/<number>-<team-name>/: full details, project screenshot and member signup proofs",
+      "",
+    ].join("\n"),
+  );
+
+  const participantHeader = ["Full name", "Google email", "Phone", `${partnerName} email`, "Proof status", "Team", "Role", "Registered at"]
+    .map(csvCell)
+    .join(",");
+  text(
+    `${root}/participants.csv`,
+    [
+      participantHeader,
+      ...participantRows.map((p) =>
+        [
+          p.fullName,
+          p.googleEmail,
+          p.phone,
+          p.partnerEmail,
+          p.proofStatus,
+          p.teamName ?? "",
+          p.teamId ? (p.leaderId === p.userId ? "Leader" : "Member") : "",
+          p.createdAt.toISOString(),
+        ]
+          .map(csvCell)
+          .join(","),
+      ),
+    ].join("\r\n"),
+  );
+
+  const teamHeader = ["Team name", "Members count", "Members", "Submission status", "Project name", "Project link", "Project demo link", "GitHub link", "Finalized at"]
+    .map(csvCell)
+    .join(",");
+  text(
+    `${root}/teams-summary.csv`,
+    [
+      teamHeader,
+      ...overview.teams.map((t) => {
+        const status = t.submission?.finalizedAt ? "Finalized" : t.submission ? "Draft" : "Not submitted";
+        return [
+          t.name,
+          `${t.members.length}/${event.teamSize}`,
+          t.members.map((m) => `${m.fullName} (${m.googleEmail})`).join("; "),
+          status,
+          t.submission?.projectName ?? "",
+          t.submission?.liveUrl ?? "",
+          t.submission?.presentationUrl ?? "",
+          t.submission?.githubUrl ?? "",
+          t.submission?.finalizedAt ?? "",
+        ]
+          .map(csvCell)
+          .join(",");
+      }),
+    ].join("\r\n"),
+  );
+
+  const proofKeyByParticipant = new Map(participantRows.map((p) => [p.id, p.proofKey]));
+  const screenshotKeyByTeam = new Map(roster.submissionRows.map((s) => [s.teamId, s.screenshotKey]));
+
+  overview.teams.forEach((team, i) => {
+    const folder = `${root}/teams/${String(i + 1).padStart(3, "0")}-${safeFilePart(team.name)}`;
+    const sub = team.submission;
+    const lines = [
+      `TEAM: ${team.name}`,
+      `Status: ${team.isFull ? "Complete" : "Incomplete"} (${team.members.length}/${event.teamSize} members)`,
+      `Created: ${team.createdAt}`,
+      "",
+      "MEMBERS:",
+      ...team.members.map(
+        (m, idx) =>
+          `  ${idx + 1}. ${m.fullName}${m.isLeader ? " (Leader)" : ""} | Email: ${m.googleEmail} | Phone: ${m.phone} | ${partnerName}: ${m.partnerEmail} | Proof: ${m.proofStatus}`,
+      ),
+      "",
+    ];
+    if (sub) {
+      lines.push(
+        `PROJECT SUBMISSION (${sub.finalizedAt ? `FINALIZED ${sub.finalizedAt}` : `DRAFT, updated ${sub.updatedAt}`}):`,
+        `Project name: ${sub.projectName}`,
+        `Project link: ${sub.liveUrl}`,
+        `Project demo: ${sub.presentationUrl}`,
+        `GitHub link: ${sub.githubUrl ?? "None"}`,
+        "",
+        "1. About the project:",
+        sub.about,
+        "",
+        "2. Why this project:",
+        sub.why,
+        "",
+        `3. How they used ${partnerName}:`,
+        sub.partnerIntegration,
+        "",
+      );
+    } else {
+      lines.push("PROJECT SUBMISSION: Not submitted yet.", "");
+    }
+    text(`${folder}/team.txt`, lines.join("\n"));
+    // The invite code is a join secret; an export file has no reason to carry it.
+    const { inviteCode: _inviteCode, ...teamForFile } = team;
+    text(`${folder}/team.json`, JSON.stringify(teamForFile, null, 2));
+
+    const screenshotKey = screenshotKeyByTeam.get(team.id);
+    if (screenshotKey) items.push({ name: `${folder}/project-screenshot.${extensionFromKey(screenshotKey)}`, key: screenshotKey });
+    team.members.forEach((member, mIdx) => {
+      const proofKey = proofKeyByParticipant.get(member.id);
+      if (!proofKey) return;
+      items.push({
+        name: `${folder}/proofs/${String(mIdx + 1).padStart(2, "0")}-${safeFilePart(member.fullName)}-proof.${extensionFromKey(proofKey)}`,
+        key: proofKey,
+      });
+    });
+  });
+
+  yield* prefetched(items, bucket, now);
+}

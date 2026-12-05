@@ -1,0 +1,197 @@
+import { Globe02Icon, Logout01Icon } from "@hugeicons/core-free-icons";
+import { useState } from "react";
+import { Link, Outlet } from "react-router";
+import { useCurrentEvent, useMyRegistration } from "../lib/events";
+import { hasPermission, useMe, useSignOut } from "../lib/session";
+import { ConfirmDialog } from "./ConfirmDialog";
+import { GoogleG } from "./GoogleG";
+import { Icon } from "./Icon";
+import { useRequestSignIn } from "../lib/signInContext";
+import { SignInProvider } from "./SignInModal";
+
+function Account() {
+  const { data: me, isPending } = useMe();
+  const { data: event } = useCurrentEvent();
+  const isAdmin = hasPermission(me, "registration:read", event?.slug);
+  const { data: reg } = useMyRegistration(event?.slug ?? "", Boolean(me) && Boolean(event) && !isAdmin);
+  const signOut = useSignOut();
+  const requestSignIn = useRequestSignIn();
+  const [confirmOut, setConfirmOut] = useState(false);
+
+  if (isPending) return <div className="h-11 w-32" aria-hidden />;
+  if (!me) {
+    return (
+      <button
+        type="button"
+        onClick={requestSignIn}
+        className="btn-quiet min-h-11 shrink-0 gap-1.5 px-3 text-xs sm:gap-2 sm:px-4 sm:text-sm"
+      >
+        <GoogleG />
+        <span>Sign in with Google</span>
+      </button>
+    );
+  }
+  return (
+    <>
+      <div className="flex shrink-0 items-center gap-2">
+        {isAdmin ? (
+          <Link
+            to="/admin"
+            className="inline-flex min-h-11 items-center border-2 border-ink bg-pastel-green px-3.5 text-xs font-bold text-ink shadow-gdg-sm sm:px-4 sm:text-sm"
+          >
+            Admin
+          </Link>
+        ) : reg?.team ? (
+          <Link
+            to="/register"
+            className="inline-flex min-h-11 max-w-[160px] items-center truncate border-2 border-ink bg-pastel-yellow px-3 text-xs font-bold text-ink shadow-gdg-sm sm:max-w-[220px] sm:px-4 sm:text-sm"
+            title={`Go to team ${reg.team.name}`}
+          >
+            <span className="truncate">{reg.team.name}</span>
+          </Link>
+        ) : (
+          <Link
+            to="/register"
+            className="inline-flex min-h-11 items-center border-2 border-ink bg-pastel-blue px-3 text-xs font-bold text-ink shadow-gdg-sm sm:px-4 sm:text-sm"
+          >
+            My registration
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={() => setConfirmOut(true)}
+          className="grid size-11 cursor-pointer place-items-center border-2 border-transparent text-ink-muted transition-colors hover:border-ink hover:bg-pastel-pink hover:text-ink"
+          aria-label="Sign out"
+          title="Sign out"
+        >
+          <Icon icon={Logout01Icon} size={18} />
+        </button>
+      </div>
+      <ConfirmDialog
+        open={confirmOut}
+        title="Sign out?"
+        description="Are you sure you want to sign out?"
+        confirmLabel="Yes, sign out"
+        busyLabel="Signing out…"
+        onClose={() => setConfirmOut(false)}
+        onConfirm={signOut}
+      />
+    </>
+  );
+}
+
+/** The current event's partner, shown next to the GDG logo. Uses its wordmark when the event has one. */
+function Partner() {
+  const { data: event } = useCurrentEvent();
+  const name = event?.partnerSignup?.name;
+  if (!name) return null;
+  const logo = event.content.sponsors.find((s) => s.name === name)?.logoPath;
+
+  return (
+    <>
+      <span className="text-base font-bold text-ink-muted sm:text-lg" aria-hidden>
+        ×
+      </span>
+      {logo ? (
+        <img src={logo} alt={name} className="h-3.5 w-auto shrink-0 sm:h-5" />
+      ) : (
+        <span className="border-2 border-ink bg-pastel-yellow px-2 py-0.5 text-xs font-bold sm:text-sm">{name}</span>
+      )}
+    </>
+  );
+}
+
+function Lockup() {
+  const { data: event } = useCurrentEvent();
+  const withPartner = Boolean(event?.partnerSignup);
+  return (
+    <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+      <Link
+        to="/"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2.5"
+        aria-label="Google Developer Group on Campus OAU home"
+      >
+        <img src="/brand/gdg-mark.png" alt="GDG logo" width={44} height={25} className="h-auto w-8 shrink-0 sm:w-11" />
+        {!withPartner ? (
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-bold tracking-tight sm:text-base">Google Developer Group</span>
+            <span className="block truncate text-[11px] font-medium text-link sm:text-xs">on Campus OAU</span>
+          </span>
+        ) : null}
+      </Link>
+      <Partner />
+    </div>
+  );
+}
+
+/** Footer border: GDG shapes in the four colours along the bottom edge. */
+function FooterShapes() {
+  return (
+    <div className="w-full overflow-hidden leading-none select-none" aria-hidden="true">
+      <svg viewBox="0 0 1200 96" preserveAspectRatio="none" className="block h-11 w-full sm:h-14 md:h-16">
+        <polygon points="0,82 44,24 88,82" fill="#EA4335" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <polygon points="88,82 132,24 176,82" fill="#EA4335" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M190,82 V52 H232 V24 H304 V52 H346 V24 H418 V52 H458 V82 Z" fill="#FBBC04" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <polygon points="480,82 512,18 576,18 544,82" fill="#4285F4" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <polygon points="584,82 616,18 680,18 648,82" fill="#4285F4" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M700,82 V52 H742 V24 H816 V52 H858 V24 H932 V52 H972 V82 Z" fill="#34A853" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <polygon points="992,82 1044,20 1096,82" fill="#FBBC04" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <polygon points="1096,82 1148,20 1200,82" fill="#EA4335" stroke="#202124" strokeWidth="4" strokeLinejoin="round" />
+        <rect x="0" y="78" width="1200" height="18" fill="#4285F4" />
+      </svg>
+    </div>
+  );
+}
+
+export function Shell() {
+  return (
+    <SignInProvider>
+      <div className="flex min-h-dvh flex-col overflow-x-clip bg-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border-2 focus:border-ink focus:bg-pastel-yellow focus:px-4 focus:py-2 focus:font-bold focus:text-ink focus:shadow-gdg"
+      >
+        Skip to main content
+      </a>
+      <header className="sticky top-0 z-40 border-b-2 border-ink bg-white">
+        <div className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:h-20 sm:gap-3 sm:px-6">
+          <Lockup />
+          <Account />
+        </div>
+      </header>
+      <main id="main-content" className="flex-1">
+        <Outlet />
+      </main>
+      <footer className="border-t-2 border-ink bg-white pt-7">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-4 px-4 pb-6 sm:flex-row sm:items-center sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <img src="/brand/gdg-mark.png" alt="GDG logo" width={40} height={23} className="h-auto w-9 shrink-0" />
+            <div className="leading-tight">
+              <div className="text-sm font-bold">Google Developer Group,</div>
+              <div className="text-xs font-medium text-link">on Campus OAU</div>
+            </div>
+          </div>
+          <div className="inline-flex min-h-11 flex-wrap items-center gap-x-3 rounded-full border-2 border-ink bg-white px-4 text-xs font-bold shadow-gdg sm:text-sm">
+            <a
+              href="https://gdgoau.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 hover:text-link"
+            >
+              <Icon icon={Globe02Icon} size={15} />
+              gdgoau.com
+            </a>
+            <span className="size-1.5 rounded-full bg-ink/30" aria-hidden />
+            <span className="font-medium text-ink-muted">OAU, Ile-Ife</span>
+            <span className="size-1.5 rounded-full bg-ink/30" aria-hidden />
+            <Link to="/privacy" className="inline-flex min-h-11 items-center hover:text-link">
+              Privacy
+            </Link>
+          </div>
+        </div>
+        <FooterShapes />
+      </footer>
+    </div>
+    </SignInProvider>
+  );
+}

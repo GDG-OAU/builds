@@ -1,0 +1,16 @@
+#!/bin/sh
+# RULE.md GIT-3 and GIT-5: "type: what changed" in 72 characters or fewer, no AI co-authors.
+msg_file="$1"
+first=$(head -n1 "$msg_file")
+if ! echo "$first" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|security)(\([a-z0-9-]+\))?: .+'; then
+  echo "Commit title must look like 'type: what changed' (RULE.md GIT-3)." >&2
+  exit 1
+fi
+if [ ${#first} -gt 72 ]; then
+  echo "Commit title is ${#first} characters; keep it to 72 (RULE.md GIT-3)." >&2
+  exit 1
+fi
+if grep -Eiq '^co-authored-by:.*(claude|anthropic|openai|copilot|gemini|cursor)|generated with' "$msg_file"; then
+  echo "No AI authors, co-authors or 'Generated with' lines (RULE.md GIT-5)." >&2
+  exit 1
+fi

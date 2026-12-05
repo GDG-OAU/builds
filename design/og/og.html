@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600&display=block" rel="stylesheet">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #0a0b0c; font-family: "Google Sans", system-ui, sans-serif; color: #e7fde8; }
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; isolation: isolate; }
+  /* Poster grid, fading out before the black ground. */
+  .grid { position: absolute; inset: 0; z-index: -3;
+    background-image: linear-gradient(rgb(231 253 232 / .06) 1px, transparent 1px), linear-gradient(90deg, rgb(231 253 232 / .06) 1px, transparent 1px);
+    background-size: 60px 60px; background-position: -1px -1px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 75%); }
+  .wave { position: absolute; z-index: -2; right: -150px; bottom: 21px; width: 900px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%); }
+  .shield { position: absolute; z-index: -2; right: -48px; top: -36px; width: 150px; transform: scaleX(-1) rotate(-8deg); opacity: .55; filter: blur(2px); }
+  .cursor { position: absolute; z-index: 1; right: 270px; top: 236px; width: 140px; filter: drop-shadow(-14px 14px 22px rgb(0 0 0 / .6)); }
+  .ground { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: 22px; background: #0a0b0c; }
+  .dino { position: absolute; z-index: 1; left: 0; bottom: -6px; width: 1200px; opacity: .9; }
+
+  .lockup { position: absolute; left: 64px; top: 52px; display: flex; align-items: center; gap: 14px; padding: 10px 26px 10px 16px;
+    border: 1px solid #000; border-radius: 999px; background: linear-gradient(90deg, #2e3337, #1e2225 56%); }
+  .lockup img { height: 34px; }
+  .lockup p { font-size: 19px; line-height: 1.2; }
+  .lockup .blue { color: #8ab4ff; }
+
+  .words { position: absolute; left: 64px; top: 152px; z-index: 2; }
+  .top { display: block; font-weight: 600; font-size: 84px; line-height: .95; letter-spacing: -1.5px;
+    background: linear-gradient(180deg, #e7fde8, #8a978a); -webkit-background-clip: text; color: transparent; }
+  .main { display: block; font-weight: 600; font-size: 150px; line-height: .9; letter-spacing: -4px;
+    background: linear-gradient(90deg, #4285f6 0%, #faab00 33%, #e7fde8 100%); -webkit-background-clip: text; color: transparent;
+    filter: drop-shadow(-6px -4px 16px rgb(0 0 0 / .5)); padding-bottom: 10px; }
+  .main.long { font-size: 118px; letter-spacing: -3px; }
+  .pill { display: inline-block; margin-top: 18px; padding: 12px 28px; font-size: 26px; font-weight: 300;
+    border: 1px solid #000; border-radius: 999px; background: linear-gradient(90deg, rgb(46 51 55 / .6), rgb(30 34 37 / .6) 56%);
+    box-shadow: inset 10px -6px 42px rgb(255 243 12 / .22), inset 4px 4px 32px rgb(3 0 197 / .5); }
+</style>
+<div class="card">
+  <div class="grid"></div>
+  <img class="wave" data-src="wave" alt="">
+  <img class="shield" data-src="shield" alt="">
+  <div class="ground"></div>
+  <img class="dino" data-src="dino" alt="">
+  <img class="cursor" data-src="cursor" alt="">
+
+  <div class="lockup">
+    <img data-src="logo" alt="">
+    <p>Google Developer Group<br><span class="blue">On-Campus OAU</span></p>
+  </div>
+
+  <div class="words">
+    <span class="top" id="top"></span>
+    <span class="main" id="main"></span>
+    <span class="pill" id="pill"></span>
+  </div>
+</div>
+<script>
+  // Link-preview card, 1200x630. Rendered by scripts/render-og.sh; see design/og/README.md.
+  // Text comes from the URL: ?upper=Builders&main=Jam%202026&pill=Time%20to%20build...
+  const q = new URLSearchParams(location.search);
+  const upper = q.get("upper") ?? "GDG";
+  const main = q.get("main") ?? "Builds";
+  const pill = q.get("pill") ?? "What students built at GDG hackathons";
+  document.getElementById("top").textContent = upper;
+  const m = document.getElementById("main");
+  m.textContent = main;
+  if (main.length > 9) m.classList.add("long");
+  document.getElementById("pill").textContent = pill;
+
+  // White to transparent (GIMP's colour-to-alpha against white), so images made on white sit cleanly on black.
+  function whiteToAlpha(d){for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],a0=d[i+3]/255;
+   const a=Math.max(255-r,255-g,255-b)/255; if(a<=0.004){d[i+3]=0;continue}
+   d[i]=(r-255*(1-a))/a; d[i+1]=(g-255*(1-a))/a; d[i+2]=(b-255*(1-a))/a; d[i+3]=Math.round(a*a0*255);}}
+  // Line art: darkness becomes opacity, drawn in a soft mint so it reads as a light line on black.
+  function lineArt(d){for(let i=0;i<d.length;i+=4){const l=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255;
+   const a=(d[i+3]/255)*Math.min(1,Math.max(0,(1-l)*1.6)); d[i]=231;d[i+1]=253;d[i+2]=232;d[i+3]=Math.round(a*255);}}
+  // Keeps the original colour and only fades out near-white, so pastel edges glow on black instead of turning muddy.
+  const glow=(gain)=>(d)=>{for(let i=0;i<d.length;i+=4){const a=Math.min(1,gain*Math.max(255-d[i],255-d[i+1],255-d[i+2])/255);d[i+3]=Math.round(a*d[i+3]);}};
+
+  // Source images were made on white. Strip the white here so they sit cleanly on black.
+  const SOURCES = {
+    dino: ["src/dino-strip.webp", lineArt, 1600],
+    wave: ["src/wave.webp", glow(2.2), 1400],
+    shield: ["src/shield.png", glow(2.5), 0],
+    cursor: ["src/cursor.png", glow(1.8), 0],
+    logo: ["src/gdg-logo.png", glow(3), 0],
+  };
+  for (const [name, [src, fn, width]] of Object.entries(SOURCES)) {
+    const im = new Image();
+    im.onload = () => {
+      const s = width ? width / im.naturalWidth : 1;
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.naturalWidth * s);
+      c.height = Math.round(im.naturalHeight * s);
+      const x = c.getContext("2d");
+      x.drawImage(im, 0, 0, c.width, c.height);
+      const data = x.getImageData(0, 0, c.width, c.height);
+      fn(data.data);
+      x.putImageData(data, 0, 0);
+      for (const el of document.querySelectorAll(`[data-src="${name}"]`)) el.src = c.toDataURL("image/png");
+    };
+    im.src = src;
+  }
+</script>

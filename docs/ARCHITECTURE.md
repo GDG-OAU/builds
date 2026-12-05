@@ -1,0 +1,74 @@
+# Architecture
+
+## What this is
+
+GDG Builds is where students at GDG hackathons submit projects, vote, and follow live leaderboards. It started as the Builder Jam gallery for GDG on Campus OAU. It is built to be reused: every hackathon is an **event** in the database with its own tracks, dates, scoring and organizers, at `/e/<event-slug>`.
+
+## Shape: a modular monolith on Cloudflare
+
+One codebase, one Worker, one deploy.
+
+| Part | Tech | Where |
+|---|---|---|
+| Entry | Cloudflare Worker | `src/server/worker.ts` |
+| API | Hono under `/api/*` | `src/server/api/index.ts` |
+| Database | D1 (SQLite) through Drizzle | `src/server/db`, `drizzle/` |
+| Sign-in | Better Auth, Google only | `src/server/modules/auth` |
+| Web app | React, React Router, TanStack Query, Tailwind v4 | `src/web` |
+| Shared shapes | Zod schemas and types | `src/shared` |
+| Dev server | Vite with the Cloudflare plugin (Worker and D1 run locally) | `vite.config.ts` |
+
+### Modules
+
+Each business area is a folder in `src/server/modules/` that owns its tables, rules and routes. Modules talk to each other only through their public files (`service`, `schema`, `routes`, `middleware`, `session`). `pnpm check` blocks anything else.
+
+| Module | Owns | Status |
+|---|---|---|
+| `auth` | Google sign-in, sessions, `SessionUser`, `requireUser` | Built |
+| `events` | Events, tracks, scoring settings | Built |
+| `registrations` | Participants, teams of three, invite codes, signup screenshots (private R2), CSV export | Built |
+| `access` | Roles, permissions, `requirePermission`, audit log, `/api/me` | Built |
+| `projects` | Team project submissions (3 questions, links, private R2 screenshot), one per full team | Built |
+| `votes` | One vote per project, daily caps, no self-votes | Next |
+| `leaderboard` | Individual and track scores from the event's scoring | Next |
+| `judging` | Judges' scores against the event's criteria | Next |
+
+### Request flow
+
+1. `worker.ts` sends `/api/*` to Hono. Anything else is a static asset; HTML pages get link-preview tags filled in by `pageMeta.ts`.
+2. Hono adds a request id, timing log, security headers, a 256 KB body limit and a same-origin check on writes.
+3. The session is loaded once. Routes not in `PUBLIC_ROUTES` need a signed-in person.
+4. Routes check input with Zod, check permission, and call the module's service.
+5. Errors no route handled are logged as safe JSON and answered with a plain message.
+
+### Who can do what
+
+- **Anyone:** see live and finished events, projects and leaderboards.
+- **Signed-in person:** submit projects, vote (rules come with the `votes` module).
+- **Judge** (per event): score projects.
+- **Organizer** (per event): change the event, see and export registrations, review signup screenshots, add judges and organizers, read the audit log.
+- **Super admin** (global): everything an organizer can do on every event, create events, and add super admins.
+
+Permissions are listed once in `src/shared/access.ts`. Roles are rows in `user_roles` with a scope of `global` or an event id. Routes ask `requirePermission("proof:review", eventScope)`; the access module never imports events (the API entry passes it the slug lookup). The audit log is append-only. The first super admin is added with `pnpm role:grant`, everyone after from the app.
+
+## Decisions
+
+- **2026-12-05** Rewrite from the Firebase and localStorage version into a modular monolith on Cloudflare (Workers, D1, Better Auth with Google). Old code stays in git history on `main`.
+- **2026-12-05** One app, many events, instead of copying the repo per hackathon.
+- **2026-12-05** Roles and permissions follow Lumo: permissions in code, roles in the database, one `requirePermission` gate, append-only audit log. No two-factor sign-in; Google only.
+- **2026-12-05** No automatic check with the sponsor, so participants upload a screenshot of their partner account. Organizers approve or reject it. Files sit in a private R2 bucket.
+
+- **2026-12-05** Rate limits use Workers Rate Limiting bindings (`RL_AUTH`, `RL_WRITE`, `RL_UPLOAD`, `RL_EXPORT`), keyed by user id. Better Auth's own limiter is off: it keys by IP, and one campus IP would lock out the whole venue at sign-in.
+- **2026-12-05** Better Auth is built once per Worker instance (cached by `env`), and only the sign-in, callback, session, sign-out and error routes are exposed. OAuth tokens are stored encrypted.
+- **2026-12-05** Every page runs through the Worker (`run_worker_first: ["/*", "!/assets/*"]`) so it gets security headers. Link-preview data is cached in the Worker for 30 seconds.
+- **2026-12-05** The judging sheet has one tab per event (`<GOOGLE_SHEETS_TAB_NAME> <event slug>`), and new teams are appended by Google, not written to a row number we guessed.
+
+## Known gaps
+
+- `votes`, `leaderboard` and `judging` modules are not built yet.
+- No organizer screens in the web app yet; events are created through the API.
+- R2 files whose database row was removed without a cleanup callback (for example a failed background delete) stay in the bucket. Planned: a Cron Trigger that lists R2 keys and removes ones no row points at (SEC-8).
+- `pnpm audit` flags esbuild (inside drizzle-kit) and `ws` (inside the Cloudflare Vite plugin). Both are dev tools only and never ship in the Worker. Left as is on 2026-12-05 (owner decision); they clear when those tools update.
+- The ZIP export writes classic ZIP, not ZIP64: at most 65,535 files and 4 GB. Past that the download fails loudly instead of sending a broken file.
+- The Sheets sync can add a team twice if two final submissions sync at the same moment (Google appends both). Judges see the duplicate; the next sync only updates the first.
+- No cleanup job for expired sessions and verifications yet (SEC-8). Planned as a Cron Trigger.

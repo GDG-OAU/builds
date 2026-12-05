@@ -26,3 +26,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local Worker secrets
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Local Claude launch config
+.claude/launch.json
+
+# Event files hold unannounced details (prizes, dates). Only the example is committed.
+events/*.json
+!events/example.json
