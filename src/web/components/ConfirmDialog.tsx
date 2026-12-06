@@ -5,7 +5,7 @@ import { Icon } from "./Icon";
 export type ConfirmDialogProps = {
   open: boolean;
   title: string;
-  description: string;
+  description?: string;
   confirmLabel: string;
   cancelLabel?: string;
   busyLabel?: string;
@@ -80,7 +80,7 @@ export function ConfirmDialog({
             <Icon icon={Cancel01Icon} size={18} />
           </button>
         </div>
-        <p className="mt-2 text-sm font-medium text-ink-muted">{description}</p>
+        {description ? <p className="mt-2 text-sm font-medium text-ink-muted">{description}</p> : null}
         <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button type="button" disabled={busy} onClick={onClose} className="btn-quiet w-full sm:w-auto">
             {cancelLabel}

@@ -3,6 +3,19 @@
 ## Unreleased
 
 ### Changed
+- Phones get a tighter layout: smaller header, sign-in button, footer, badges, headings, padding and shadows, checked down to a 320px screen. Desktop sizes are unchanged.
+- Headings balance their lines and body text avoids a lonely last word. Short phrases like "Privacy Policy" and badge labels no longer split across lines.
+- The sign-in popup is one line: signing in means you agree to the Privacy Policy. No checkbox.
+- `pnpm dev:seed <slug>` sets up local staging: test people, teams, a draft and sign-in cookies, so signed-in screens can be checked on a laptop.
+- Register, team and submit pages are one flat form: no boxes inside boxes, no step labels, no badge row. Team status is plain text ("1 of 3 joined", "All 3 members joined."). Smaller file picker and labels on phones.
+- Admin on phones: team cards no longer run off the right edge, stats sit three across, tabs sit in one row, shorter search hints.
+- Phone footer is one line: GDG OAU and Privacy.
+- Eyebrows above headings are plain text now, with no pill around them.
+- Date ranges read "7–19 Dec" instead of "7 Dec to 19 Dec".
+- Judging criteria cards are smaller on phones.
+- Cut repeated text across the site: section subtitles that restated their headings, team size said six times, Novac rules said three times, FAQ answers that copied the schedule, and long draft and invite notices.
+- The merch card fills the row when the event has no bonus prizes.
+- Second pass on every screen at phone width. The admin Download menu no longer runs off the left edge. Team members are plain rows, not boxes. A finished submission shows one line ("Submitted …. It's locked for judging.") instead of a green box, and its links are small text links. The admin team popup has no box inside it and no repeated member count. Confirm popups no longer ask "Are you sure…" under a title that already asks. Shorter sign-in and "team not full" notes, and no subtitle on the admin dashboard.
 - Rewrote the app as a modular monolith on one Cloudflare Worker: Hono API, D1 database through Drizzle, Google sign-in through Better Auth, React with Tailwind v4.
 - Events are now data. Each hackathon has its own tracks, dates, scoring and organizers. The home page shows the current event (the newest live one, else the last closed one), so there are no per-event links.
 - Admin rights are checked on the server through roles (super admin, organizer, judge) and one permission gate, instead of a list in the frontend.
