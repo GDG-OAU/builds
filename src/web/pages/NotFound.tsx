@@ -3,7 +3,7 @@ import { Link } from "react-router";
 export function NotFound() {
   return (
     <section className="wrap py-16 text-center sm:py-24">
-      <span className="badge">404</span>
+      <span className="eyebrow">404</span>
       <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">
         We couldn't find <span className="text-link">that page.</span>
       </h1>

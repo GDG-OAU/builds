@@ -17,6 +17,7 @@
     "cf-typegen": "wrangler types",
     "event:apply": "tsx scripts/event-apply.ts",
     "role:grant": "tsx scripts/grant-role.ts",
+    "dev:seed": "tsx scripts/dev-seed.ts",
     "deploy": "pnpm verify && wrangler deploy",
     "prepare": "git config core.hooksPath .githooks || true"
   },

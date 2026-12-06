@@ -1,4 +1,4 @@
-import { ArrowRight01Icon, ArrowUpRight01Icon, LockIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, ArrowUpRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { EventDetail } from "../../shared/events";
@@ -16,12 +16,13 @@ import { NotFound } from "./NotFound";
 
 const input = "field";
 
-function Card({ step, title, children }: { step?: string; title: string; children: ReactNode }) {
+/** One section of the page frame, split from the one above by a thin line. No title: just the content, no line. */
+function Card({ title, children }: { title?: string; children: ReactNode }) {
+  if (!title) return <section>{children}</section>;
   return (
-    <section className="panel p-5 sm:p-7">
-      {step ? <p className="font-mono text-sm text-link">{step}</p> : null}
-      <h2 className="mt-1 text-2xl font-medium">{title}</h2>
-      <div className="mt-5">{children}</div>
+    <section className="border-t-2 border-ink/10 pt-5 first:border-t-0 first:pt-0 sm:pt-7">
+      <h2 className="text-base font-bold sm:text-2xl sm:font-medium">{title}</h2>
+      <div className="mt-3 sm:mt-5">{children}</div>
     </section>
   );
 }
@@ -29,8 +30,8 @@ function Card({ step, title, children }: { step?: string; title: string; childre
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="font-medium">{label}</span>
-      {hint ? <span className="mt-0.5 block text-sm text-ink-muted">{hint}</span> : null}
+      <span className="text-[13px] font-medium sm:text-base">{label}</span>
+      {hint ? <span className="mt-0.5 block text-[11px] text-ink-muted sm:text-sm">{hint}</span> : null}
       <span className="mt-2 block">{children}</span>
     </label>
   );
@@ -54,69 +55,48 @@ function LockedSummary({ event, submission }: { event: EventDetail; submission: 
   const isFinal = Boolean(submission.finalizedAt);
 
   return (
-    <div className="space-y-6">
-      <div
-        role="status"
-        className={`flex flex-wrap items-center gap-2.5 border-2 border-ink px-4 py-3 text-sm font-bold ${
-          isFinal ? "bg-ok-bg text-ok" : "bg-surface text-ink"
-        }`}
-      >
-        <Icon icon={isFinal ? LockIcon : Tick02Icon} size={18} />
+    <div className="space-y-5 sm:space-y-7">
+      <p role="status" className={`text-sm font-medium ${isFinal ? "text-ok" : "text-ink-muted"}`}>
         {isFinal && submission.finalizedAt
-          ? `Final submission locked on ${formatDay(submission.finalizedAt)}, ${formatTime(submission.finalizedAt)}. No further edits can be made.`
-          : "Submissions are closed. Your saved submission is shown below."}
-      </div>
+          ? `Submitted ${formatDay(submission.finalizedAt)}, ${formatTime(submission.finalizedAt)}. It's locked for judging.`
+          : "Submissions are closed."}
+      </p>
 
-      <Card step={isFinal ? "Final submission" : "Saved submission"} title={submission.projectName}>
-        <dl className="space-y-5">
+      <Card title={submission.projectName}>
+        <dl className="space-y-4 sm:space-y-5">
           <div>
-            <dt className="font-mono text-xs font-bold tracking-wider text-ink-muted uppercase">1. About your project</dt>
-            <dd className="mt-1.5 whitespace-pre-wrap text-ink">{submission.about}</dd>
+            <dt className="eyebrow">1. About your project</dt>
+            <dd className="mt-1 text-[13px] whitespace-pre-wrap text-ink sm:text-base">{submission.about}</dd>
           </div>
           <div>
-            <dt className="font-mono text-xs font-bold tracking-wider text-ink-muted uppercase">2. Why this project?</dt>
-            <dd className="mt-1.5 whitespace-pre-wrap text-ink">{submission.why}</dd>
+            <dt className="eyebrow">2. Why this project?</dt>
+            <dd className="mt-1 text-[13px] whitespace-pre-wrap text-ink sm:text-base">{submission.why}</dd>
           </div>
           <div>
-            <dt className="font-mono text-xs font-bold tracking-wider text-ink-muted uppercase">3. How you used {partnerName}</dt>
-            <dd className="mt-1.5 whitespace-pre-wrap text-ink">{submission.partnerIntegration}</dd>
+            <dt className="eyebrow">3. How you used {partnerName}</dt>
+            <dd className="mt-1 text-[13px] whitespace-pre-wrap text-ink sm:text-base">{submission.partnerIntegration}</dd>
           </div>
 
-          <div className="grid gap-3 border-t-2 border-ink/10 pt-5 sm:grid-cols-2">
-            <a
-              href={submission.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-quiet justify-between text-left"
-            >
-              <span>Project link</span>
-              <Icon icon={ArrowUpRight01Icon} size={17} />
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-bold">
+            <a href={submission.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link hover:underline">
+              Project link
+              <Icon icon={ArrowUpRight01Icon} size={14} />
             </a>
-            <a
-              href={submission.presentationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-quiet justify-between text-left"
-            >
-              <span>Project demo</span>
-              <Icon icon={ArrowUpRight01Icon} size={17} />
+            <a href={submission.presentationUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link hover:underline">
+              Demo
+              <Icon icon={ArrowUpRight01Icon} size={14} />
             </a>
             {submission.githubUrl ? (
-              <a
-                href={submission.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-quiet justify-between text-left sm:col-span-2"
-              >
-                <span>GitHub repository</span>
-                <Icon icon={ArrowUpRight01Icon} size={17} />
-              </a>
+            <a href={submission.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link hover:underline">
+              GitHub
+              <Icon icon={ArrowUpRight01Icon} size={14} />
+            </a>
             ) : null}
           </div>
 
           {submission.hasScreenshot ? (
-            <div className="border-t-2 border-ink/10 pt-5">
-              <dt className="font-mono text-xs font-bold tracking-wider text-ink-muted uppercase">Project screenshot</dt>
+            <div>
+              <dt className="eyebrow">Screenshot</dt>
               <dd className="mt-2 overflow-hidden border-2 border-ink bg-surface">
                 <img
                   src={submissionScreenshotUrl(event.slug, submission.updatedAt)}
@@ -134,11 +114,9 @@ function LockedSummary({ event, submission }: { event: EventDetail; submission: 
 
 function SubmissionForm({
   event,
-  teamName,
   existing,
 }: {
   event: EventDetail;
-  teamName: string;
   existing: TeamSubmission | null;
 }) {
   const submit = useSubmitProject(event.slug);
@@ -219,24 +197,22 @@ function SubmissionForm({
       {savedNotice ? (
         <div role="status" className="flex items-center gap-2 border-2 border-ink bg-ok-bg px-4 py-3 text-sm font-bold text-ok">
           <Icon icon={Tick02Icon} size={18} />
-          Draft saved for {teamName}. Keep editing until you&apos;re ready, then click Final submission to lock it in.
+          Draft saved.
         </div>
       ) : null}
 
       {existing ? (
-        <div className="border-2 border-ink bg-pastel-yellow/45 p-4 text-sm font-medium text-ink">
-          <strong>Draft saved</strong> (last updated {formatDay(existing.updatedAt)}, {formatTime(existing.updatedAt)}). Any teammate on{" "}
-          <b>{teamName}</b> can keep editing{deadlineText ? ` until ${deadlineText}` : ""}. Click <b>Final submission</b> when you&apos;re
-          completely done.
-        </div>
+        <p className="text-xs text-ink-muted sm:text-sm">
+          Last saved {formatDay(existing.updatedAt)}, {formatTime(existing.updatedAt)}. Any teammate can edit
+          {deadlineText ? ` until ${deadlineText}` : ""}.
+        </p>
       ) : (
-        <div className="border-2 border-ink/20 bg-surface p-4 text-sm font-medium text-ink-muted">
-          Save a draft now and keep editing{deadlineText ? ` until ${deadlineText}` : ""}. Once you click <b>Final submission</b>, your
-          entry is locked and cannot be edited again.
-        </div>
+        <p className="text-xs text-ink-muted sm:text-sm">
+          Save a draft and keep editing{deadlineText ? ` until ${deadlineText}` : ""}. <b>Final submission</b> locks it for good.
+        </p>
       )}
 
-      <Card step={existing ? "Editable draft" : "Start submission"} title={teamName}>
+      <Card title="Your project">
         <form ref={formRef} onSubmit={onSaveDraft} className="space-y-5">
           <Field label="Project name">
             <input
@@ -263,7 +239,7 @@ function SubmissionForm({
             />
           </Field>
 
-          <Field label="2. Why this project?" hint="Why does this problem matter on campus, and why is this solution worth building?">
+          <Field label="2. Why this project?" hint="Why it matters on campus.">
             <textarea
               name="why"
               required
@@ -276,7 +252,7 @@ function SubmissionForm({
             />
           </Field>
 
-          <Field label={`3. How you used ${partnerName}`} hint={`Walk us through your ${partnerName} API integration.`}>
+          <Field label={`3. How you used ${partnerName}`} hint={`Which ${partnerName} features you used.`}>
             <textarea
               name="partnerIntegration"
               required
@@ -289,8 +265,8 @@ function SubmissionForm({
             />
           </Field>
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Project link" hint="Live demo or deployed URL (https://...).">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+            <Field label="Project link" hint="Where it runs live.">
               <input
                 name="liveUrl"
                 type="url"
@@ -301,7 +277,7 @@ function SubmissionForm({
               />
             </Field>
 
-            <Field label="Project demo" hint="Demo video or walkthrough URL (https://...).">
+            <Field label="Project demo" hint="A video or slides link.">
               <input
                 name="presentationUrl"
                 type="url"
@@ -313,7 +289,7 @@ function SubmissionForm({
             </Field>
           </div>
 
-          <Field label="GitHub repository (optional)" hint="Link to your source code if it's on GitHub.">
+          <Field label="GitHub repository (optional)">
             <input
               name="githubUrl"
               type="url"
@@ -328,8 +304,8 @@ function SubmissionForm({
               label="Project screenshot"
               hint={
                 existing
-                  ? "Optional when editing: PNG or JPG (auto-compressed under 1 MB) to replace the saved screenshot."
-                  : "PNG or JPG showing your working product (auto-compressed under 1 MB)."
+                  ? "Only to replace the saved one."
+                  : "PNG or JPG of your working product."
               }
             >
               <input
@@ -337,7 +313,7 @@ function SubmissionForm({
                 type="file"
                 required={!existing}
                 accept="image/png,image/jpeg"
-                className={`${input} file:mr-3 file:rounded-full file:border-0 file:bg-surface file:px-3 file:py-1.5 file:text-ink`}
+                className="block w-full text-xs text-ink-muted file:mr-3 file:cursor-pointer file:rounded-full file:border-2 file:border-ink file:bg-white file:px-3 file:py-1 file:text-xs file:font-bold file:text-ink sm:text-sm sm:file:py-1.5 sm:file:text-sm"
               />
             </Field>
             {fileError ? (
@@ -372,7 +348,7 @@ function SubmissionForm({
               </button>
             </div>
             <p className="mt-2.5 text-xs text-ink-muted">
-              <strong>Save draft</strong> lets your team keep editing. <strong>Final submission</strong> locks your project for judging.
+              <strong>Final submission</strong> locks your project for judging.
             </p>
             <ErrorText error={submit.error} />
           </div>
@@ -382,7 +358,7 @@ function SubmissionForm({
       <ConfirmDialog
         open={confirmFinal}
         title="Lock final submission?"
-        description="Are you sure you want to make your final submission? Once submitted, nobody on your team can edit it again."
+        description="Nobody on your team can edit it after this."
         confirmLabel="Yes, submit final project"
         cancelLabel="Not yet"
         busyLabel="Locking submission…"
@@ -402,9 +378,9 @@ function SubmitFlow({ event }: { event: EventDetail }) {
   if (meLoading) return <p className="text-ink-muted">Loading…</p>;
   if (!me) {
     return (
-      <Card step="Step 1" title="Sign in with Google">
-        <p className="text-lg">Sign in with your Google account to submit your team&apos;s project.</p>
-        <button type="button" onClick={requestSignIn} className="btn-primary mt-5">
+      <Card>
+        <p className="text-[13px] sm:text-lg">Sign in to submit your team&apos;s project.</p>
+        <button type="button" onClick={requestSignIn} className="btn-primary mt-4 sm:mt-5">
           <GoogleG className="size-4 shrink-0" />
           Continue with Google
         </button>
@@ -417,7 +393,7 @@ function SubmitFlow({ event }: { event: EventDetail }) {
   if (data.reason === "not_in_team") {
     return (
       <Card title="Join a team first">
-        <p className="text-lg">Only complete teams of {event.teamSize} can submit a project.</p>
+        <p className="text-[13px] sm:text-lg">Only complete teams of {event.teamSize} can submit a project.</p>
         <Link to="/register" className="btn-primary mt-5">
           Go to registration
           <Icon icon={ArrowRight01Icon} size={18} />
@@ -429,7 +405,7 @@ function SubmitFlow({ event }: { event: EventDetail }) {
   if (data.reason === "team_not_full") {
     return (
       <Card title={`${data.teamName ?? "Your team"} isn't full yet`}>
-        <p className="text-lg">Invite your remaining teammates so your team has all {event.teamSize} builders, then come back here to submit.</p>
+        <p className="text-[13px] sm:text-lg">You can submit once all {event.teamSize} members have joined.</p>
         <Link to="/register" className="btn-primary mt-5">
           Go to your team
           <Icon icon={ArrowRight01Icon} size={18} />
@@ -445,18 +421,16 @@ function SubmitFlow({ event }: { event: EventDetail }) {
   if (!data.canSubmit) {
     return (
       <Card title="Submissions are closed">
-        <p className="text-lg">The submission window for {event.name} has closed.</p>
+        <p className="text-[13px] sm:text-lg">The submission window for {event.name} has closed.</p>
       </Card>
     );
   }
 
-  return <SubmissionForm event={event} teamName={data.teamName ?? ""} existing={data.submission} />;
+  return <SubmissionForm event={event} existing={data.submission} />;
 }
 
 export function Submit() {
   const { data: event, isPending, error } = useCurrentEvent();
-  const { data: me } = useMe();
-  const { data: mySub } = useMySubmission(event?.slug ?? "", Boolean(me) && Boolean(event));
 
   if (isPending) return <p className="wrap py-10 text-ink-muted">Loading…</p>;
   if (error instanceof ApiError && error.status === 404) return <NotFound />;
@@ -465,30 +439,11 @@ export function Submit() {
   }
 
   return (
-    <div className="min-h-screen bg-surface py-10 sm:py-14">
+    <div className="min-h-screen bg-surface py-5 sm:py-14">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="space-y-7 border-2 border-ink bg-white p-6 shadow-gdg sm:p-10">
-          <div className="border-b-2 border-ink/10 pb-5">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="inline-block border-2 border-ink bg-pastel-green px-3 py-1 font-mono text-xs font-bold tracking-wider uppercase">
-                {event.name}
-              </span>
-              {mySub?.teamName ? (
-                <span className="inline-block border-2 border-ink bg-pastel-yellow px-3 py-1 font-mono text-xs font-bold tracking-wider uppercase">
-                  Team: {mySub.teamName}
-                </span>
-              ) : null}
-              {mySub?.submission?.finalizedAt ? (
-                <span className="inline-block border-2 border-ink bg-ok-bg px-3 py-1 font-mono text-xs font-bold tracking-wider text-ok uppercase">
-                  Finalized
-                </span>
-              ) : mySub?.submission ? (
-                <span className="inline-block border-2 border-ink bg-pastel-blue px-3 py-1 font-mono text-xs font-bold tracking-wider uppercase">
-                  Draft
-                </span>
-              ) : null}
-            </div>
-            <h1 className="text-3xl font-bold tracking-tight">Project submission</h1>
+        <div className="space-y-5 border-2 border-ink bg-white p-4 shadow-gdg sm:space-y-7 sm:p-10">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight sm:text-3xl">Project submission</h1>
           </div>
           <SubmitFlow event={event} />
         </div>

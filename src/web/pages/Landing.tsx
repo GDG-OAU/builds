@@ -38,9 +38,10 @@ function countWord(n: number): string {
 }
 
 /** Mono kicker pill above a section title, as on gdgoau.com. */
-function Kicker({ children, tint = "bg-pastel-yellow" }: { children: ReactNode; tint?: string }) {
+/** Section eyebrow: plain small caps above a heading. No pill, border or background. */
+function Kicker({ children }: { children: ReactNode }) {
   return (
-    <span className={`inline-block rounded-full border-2 border-ink px-3.5 py-1 font-mono text-[11px] font-bold tracking-wider uppercase sm:px-4 sm:py-1.5 sm:text-xs ${tint}`}>
+    <span className="eyebrow">
       {children}
     </span>
   );
@@ -50,22 +51,17 @@ function SectionHead({
   kicker,
   title,
   highlight,
-  intro,
-  tint = "bg-pastel-yellow",
 }: {
   kicker: string;
   title: string;
   highlight: string;
-  intro: string;
-  tint?: string;
 }) {
   return (
     <header className="mx-auto max-w-2xl text-center">
-      <Kicker tint={tint}>{kicker}</Kicker>
-      <h2 className="mt-3 text-2xl font-bold tracking-tight text-balance sm:mt-4 sm:text-4xl lg:text-5xl">
+      <Kicker>{kicker}</Kicker>
+      <h2 className="mt-2.5 text-xl font-bold tracking-tight text-balance sm:mt-4 sm:text-4xl lg:text-5xl">
         {title} <span className="text-link">{highlight}</span>
       </h2>
-      <p className="mt-2.5 text-sm font-medium text-ink-muted sm:mt-3 sm:text-lg">{intro}</p>
     </header>
   );
 }
@@ -128,7 +124,7 @@ function Hero({ event }: { event: EventDetail }) {
   const theme = event.content.theme || event.tagline;
 
   return (
-    <section className="relative overflow-hidden border-b-2 border-ink bg-pastel-yellow py-12 sm:py-20 lg:py-28">
+    <section className="relative overflow-hidden border-b-2 border-ink bg-pastel-yellow py-8 sm:py-20 lg:py-28">
       <img
         src="/brand/star.svg"
         alt=""
@@ -141,20 +137,20 @@ function Hero({ event }: { event: EventDetail }) {
         aria-hidden="true"
         width={640}
         height={436}
-        className="hero-hall pointer-events-none absolute right-2 bottom-0 w-44 opacity-20 select-none sm:right-6 sm:w-64 sm:opacity-30 lg:right-10 lg:w-80"
+        className="hero-hall pointer-events-none absolute right-2 bottom-0 w-32 opacity-20 select-none sm:right-6 sm:w-64 sm:opacity-30 lg:right-10 lg:w-80"
       />
 
-      <div className="relative z-10 mx-auto max-w-3xl space-y-5 px-4 text-center sm:space-y-6 sm:px-6">
-        <p className="font-mono text-[11px] font-bold tracking-wider text-ink/80 uppercase sm:text-sm">{meta}</p>
+      <div className="relative z-10 mx-auto max-w-3xl space-y-3.5 px-4 text-center sm:space-y-6 sm:px-6">
+        <p className="font-mono text-[10px] font-bold tracking-wider text-ink/80 uppercase sm:text-sm">{meta}</p>
 
-        <h1 className="text-4xl leading-[1.03] font-bold tracking-tight sm:text-6xl lg:text-7xl">
+        <h1 className="text-[2rem] leading-[1.05] font-bold tracking-tight sm:text-6xl lg:text-7xl">
           {lead ? `${lead} ` : ""}
           <HeroAccentWord word={last} />
         </h1>
 
-        {theme ? <p className="mx-auto max-w-xl text-sm leading-relaxed font-medium text-ink/90 sm:text-xl">{theme}</p> : null}
+        {theme ? <p className="mx-auto max-w-xl text-[13px] leading-relaxed font-medium text-ink/90 sm:text-xl">{theme}</p> : null}
 
-        <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row sm:gap-3.5 sm:pt-3">
+        <div className="flex flex-col items-center justify-center gap-2.5 pt-1 sm:flex-row sm:gap-3.5 sm:pt-3">
           {staff ? (
             <Link to="/admin" className="btn-primary w-full px-6 sm:w-auto sm:px-7">
               Open Admin Dashboard
@@ -185,22 +181,22 @@ function AboutSection({ event }: { event: EventDetail }) {
     {
       icon: Target01Icon,
       title: "Real campus problem",
-      copy: "Build for a real need within the OAU campus community.",
+      copy: "Something OAU students deal with every day.",
     },
     {
       icon: ApiIcon,
       title: partnerName ? `Built with the ${partnerName} API` : "Working software product",
-      copy: partnerName ? `Mandatory working ${partnerName} payment integration, verified during judging.` : "Ship a working build, not just slides.",
+      copy: partnerName ? `Working ${partnerName} payments are required.` : "Ship a working build, not just slides.",
     },
     {
       icon: Presentation01Icon,
       title: `Teams of ${event.teamSize}`,
-      copy: "Collaborate across code and design, then demo your live build.",
+      copy: "Split the code and design, then demo it live.",
     },
   ];
 
   return (
-    <section id="about" className="relative overflow-hidden border-b-2 border-ink bg-white py-10 sm:py-16 lg:py-20">
+    <section id="about" className="relative overflow-hidden border-b-2 border-ink bg-white py-8 sm:py-16 lg:py-20">
       <img
         src="/brand/arches.svg"
         alt=""
@@ -213,11 +209,9 @@ function AboutSection({ event }: { event: EventDetail }) {
           kicker="About the challenge"
           title="From learning to"
           highlight="building."
-          intro="Put your skills to work on a practical software product people on campus can actually use."
-          tint="bg-pastel-yellow"
         />
 
-        <article className="card-gdg mx-auto mt-8 max-w-5xl overflow-hidden shadow-gdg-blue sm:mt-10">
+        <article className="card-gdg mx-auto mt-5 max-w-5xl overflow-hidden shadow-gdg-blue sm:mt-10">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Poster + Live Window */}
             <div className="flex flex-col border-b-2 border-ink bg-pastel-yellow/30 lg:col-span-5 lg:border-r-2 lg:border-b-0">
@@ -243,7 +237,7 @@ function AboutSection({ event }: { event: EventDetail }) {
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col justify-between gap-3 p-4 sm:p-6">
+              <div className="flex flex-1 flex-col justify-between gap-2 p-3.5 sm:gap-3 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span
                     className={`rounded-full border-2 border-ink px-3 py-0.5 text-xs font-bold ${
@@ -252,13 +246,13 @@ function AboutSection({ event }: { event: EventDetail }) {
                   >
                     {status}
                   </span>
-                  <span className="font-mono text-xs font-bold text-ink uppercase">{dates}</span>
+                  <span className="font-mono text-[11px] font-bold text-ink uppercase sm:text-xs">{dates}</span>
                 </div>
 
                 {event.registrationOpen ? (
                   <Link
                     to="/register"
-                    className="inline-flex min-h-11 self-start items-center gap-1.5 text-sm font-bold text-link underline underline-offset-4 hover:text-ink sm:text-base"
+                    className="inline-flex min-h-9 self-start items-center gap-1.5 text-sm font-bold text-link underline underline-offset-4 hover:text-ink sm:text-base"
                   >
                     Register your team
                     <Icon icon={ArrowRight01Icon} size={17} />
@@ -268,22 +262,22 @@ function AboutSection({ event }: { event: EventDetail }) {
             </div>
 
             {/* Challenge Brief + What Counts */}
-            <div className="flex flex-col justify-between gap-5 p-5 sm:p-7 lg:col-span-7">
+            <div className="flex flex-col justify-between gap-4 p-3.5 sm:gap-5 sm:p-7 lg:col-span-7">
               <div>
                 <p className="font-mono text-[11px] font-bold tracking-wider text-link uppercase sm:text-xs">What we are building</p>
-                <p className="mt-2 text-sm leading-relaxed font-medium whitespace-pre-line text-ink/90 sm:text-base">
+                <p className="mt-1.5 text-[13px] leading-relaxed font-medium whitespace-pre-line text-ink/90 sm:mt-2 sm:text-base">
                   {event.content.about || event.content.theme}
                 </p>
               </div>
 
               <ul className="divide-y-2 divide-ink/10 border-t-2 border-ink/10 pt-3">
                 {pillars.map((pillar) => (
-                  <li key={pillar.title} className="flex items-start gap-3 py-2.5 first:pt-1 last:pb-0 sm:gap-3.5 sm:py-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink bg-pastel-yellow/60 text-ink sm:size-10">
-                      <Icon icon={pillar.icon} size={18} />
+                  <li key={pillar.title} className="flex items-start gap-2.5 py-2 first:pt-1 last:pb-0 sm:gap-3.5 sm:py-3">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink bg-pastel-yellow/60 text-ink sm:size-10 sm:rounded-xl">
+                      <Icon icon={pillar.icon} size={16} />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-ink sm:text-base">{pillar.title}</p>
+                      <p className="text-[13px] font-bold text-ink sm:text-base">{pillar.title}</p>
                       <p className="text-xs leading-snug font-medium text-ink-muted sm:text-sm">{pillar.copy}</p>
                     </div>
                   </li>
@@ -308,7 +302,7 @@ function HowToEnter({ event }: { event: EventDetail }) {
   ];
 
   return (
-    <section id="how-to-enter" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-pastel-blue py-10 sm:py-16 lg:py-20">
+    <section id="how-to-enter" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-pastel-blue py-8 sm:py-16 lg:py-20">
       <img
         src="/brand/slashes-outline.svg"
         alt=""
@@ -321,25 +315,23 @@ function HowToEnter({ event }: { event: EventDetail }) {
           kicker="How to enter"
           title={`${countWord(steps.length).replace(/^./, (c) => c.toUpperCase())} steps and`}
           highlight="you're in."
-          intro="Every teammate registers first, then joins the same team with one invite link."
-          tint="bg-pastel-yellow"
         />
 
-        <ol className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-3.5 sm:mt-10 sm:grid-cols-2 sm:gap-5">
+        <ol className="mx-auto mt-5 grid max-w-5xl grid-cols-1 gap-2.5 sm:mt-10 sm:grid-cols-2 sm:gap-5">
           {steps.map((step, i) => (
-            <li key={step} className={`card-gdg flex gap-3.5 p-4 sm:gap-4 sm:p-6 ${SHADOWS[i % 4]}`}>
+            <li key={step} className={`card-gdg flex items-start gap-3 px-3.5 py-3 sm:gap-4 sm:p-6 ${SHADOWS[i % 4]}`}>
               <span
-                className={`grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink text-lg font-bold text-ink sm:size-10 sm:text-xl ${DOTS[i % 4]}`}
+                className={`grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink text-sm font-bold text-ink sm:size-10 sm:text-xl ${DOTS[i % 4]}`}
               >
                 {i + 1}
               </span>
-              <p className="pt-0.5 text-sm leading-relaxed font-medium text-ink sm:pt-1 sm:text-base">{step}</p>
+              <p className="pt-0.5 text-[13px] leading-snug font-medium text-ink sm:pt-1 sm:text-base sm:leading-relaxed">{step}</p>
             </li>
           ))}
         </ol>
 
         {event.partnerSignup ? (
-          <div className="mt-7 text-center sm:mt-9">
+          <div className="mt-5 text-center sm:mt-9">
             <a
               href={event.partnerSignup.url}
               target="_blank"
@@ -397,7 +389,7 @@ function Details({ event }: { event: EventDetail }) {
       : formatRange(event.startsAt, event.endsAt);
 
   return (
-    <section id="details" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-pastel-green py-10 sm:py-16 lg:py-20">
+    <section id="details" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-pastel-green py-8 sm:py-16 lg:py-20">
       <img
         src="/brand/star.svg"
         alt=""
@@ -410,21 +402,19 @@ function Details({ event }: { event: EventDetail }) {
           kicker="Details"
           title="Schedule, judging and"
           highlight="rules."
-          intro="Key dates from launch to the Community Hangout, how projects are scored, and what every team needs to follow."
-          tint="bg-pastel-yellow"
         />
 
-        <div className="mx-auto mt-8 max-w-5xl space-y-5 sm:mt-10 sm:space-y-6">
+        <div className="mx-auto mt-5 max-w-5xl space-y-4 sm:mt-10 sm:space-y-6">
           {/* 1. Official Schedule */}
           {schedule.length > 0 ? (
             <article className="card-gdg overflow-hidden shadow-gdg-blue">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-surface/60 px-4 py-3.5 sm:px-7 sm:py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-surface/60 px-3.5 py-2.5 sm:px-7 sm:py-4">
                 <div className="flex items-center gap-2">
-                  <Icon icon={Calendar03Icon} size={19} className="text-ink" />
-                  <h3 className="text-lg font-bold tracking-tight sm:text-xl">Official schedule</h3>
+                  <Icon icon={Calendar03Icon} size={17} className="text-ink" />
+                  <h3 className="text-base font-bold tracking-tight sm:text-xl">Official schedule</h3>
                 </div>
                 {fullWindow ? (
-                  <span className="rounded-full border-2 border-ink bg-pastel-yellow px-3 py-0.5 font-mono text-[11px] font-bold tracking-wider text-ink uppercase sm:text-xs">
+                  <span className="rounded-full border-2 border-ink bg-pastel-yellow px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-ink uppercase sm:px-3 sm:text-xs">
                     {fullWindow}
                   </span>
                 ) : null}
@@ -436,13 +426,13 @@ function Details({ event }: { event: EventDetail }) {
                   return (
                     <li
                       key={`${item.title}-${item.at}`}
-                      className="flex flex-col gap-1 p-4 sm:border-r-2 sm:border-b-2 sm:border-ink/10 sm:p-5 lg:[&:nth-child(4n)]:border-r-0 lg:[&:nth-last-child(-n+4)]:border-b-0 sm:[&:nth-child(2n)]:border-r-0 sm:lg:[&:nth-child(2n)]:border-r-2"
+                      className="flex flex-col gap-0.5 px-3.5 py-2.5 sm:gap-1 sm:border-r-2 sm:border-b-2 sm:border-ink/10 sm:p-5 lg:[&:nth-child(4n)]:border-r-0 lg:[&:nth-last-child(-n+4)]:border-b-0 sm:[&:nth-child(2n)]:border-r-0 sm:lg:[&:nth-child(2n)]:border-r-2"
                     >
                       <div className="flex items-center gap-1.5">
-                        <img src={PINS[i % 4]} alt="" aria-hidden="true" width={24} height={24} className="-ml-1 size-6 shrink-0 select-none" />
-                        <p className="font-mono text-[11px] font-bold tracking-wider text-link uppercase">{dateLabel}</p>
+                        <img src={PINS[i % 4]} alt="" aria-hidden="true" width={24} height={24} className="-ml-1 size-5 shrink-0 select-none sm:size-6" />
+                        <p className="font-mono text-[10px] font-bold tracking-wider text-link uppercase sm:text-[11px]">{dateLabel}</p>
                       </div>
-                      <p className="mt-0.5 text-sm font-bold text-ink sm:text-base">{item.title}</p>
+                      <p className="text-[13px] font-bold text-ink sm:mt-0.5 sm:text-base">{item.title}</p>
                       {item.description ? <p className="text-xs leading-snug font-medium text-ink-muted sm:text-sm">{item.description}</p> : null}
                     </li>
                   );
@@ -452,24 +442,24 @@ function Details({ event }: { event: EventDetail }) {
           ) : null}
 
           {/* 2. Judging Criteria (40 / 20 / 20 / 20) */}
-          <article className="card-gdg p-4 shadow-gdg-red sm:p-7">
+          <article className="card-gdg p-3 shadow-gdg-red sm:p-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-lg font-bold tracking-tight sm:text-xl">Judging criteria</h3>
-              <span className="font-mono text-[11px] font-bold tracking-wider text-ink-muted uppercase sm:text-xs">Total 100%</span>
+              <h3 className="text-base font-bold tracking-tight sm:text-xl">Judging criteria</h3>
+              <span className="font-mono text-[10px] font-bold tracking-wider text-ink-muted uppercase sm:text-xs">Total 100%</span>
             </div>
 
-            <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <ul className="mt-2.5 grid grid-cols-2 gap-1.5 sm:mt-4 sm:gap-4 lg:grid-cols-4">
               {JUDGING_CRITERIA.map((item) => (
-                <li key={item.title} className="flex flex-col justify-between rounded-xl border-2 border-ink/15 bg-surface/40 p-3.5 sm:rounded-2xl sm:p-4">
+                <li key={item.title} className="flex flex-col justify-between rounded-lg border-2 border-ink/15 bg-surface/40 p-2 sm:rounded-2xl sm:p-4">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-mono text-2xl font-bold tabular-nums text-ink sm:text-3xl">{item.weight}</p>
-                      <span className={`size-3 rounded-full border-2 border-ink ${item.dot}`} aria-hidden="true" />
+                      <p className="font-mono text-base font-bold tabular-nums text-ink sm:text-3xl">{item.weight}</p>
+                      <span className={`size-2.5 rounded-full border-2 border-ink sm:size-3 ${item.dot}`} aria-hidden="true" />
                     </div>
-                    <p className="mt-1.5 text-xs font-bold text-ink sm:text-sm">{item.title}</p>
-                    <p className="mt-1 text-[11px] leading-snug font-medium text-ink-muted sm:text-xs">{item.copy}</p>
+                    <p className="mt-0.5 text-[11px] leading-tight font-bold text-ink sm:mt-1.5 sm:text-sm">{item.title}</p>
+                    <p className="mt-0.5 text-[10px] leading-snug font-medium text-ink-muted sm:mt-1 sm:text-xs">{item.copy}</p>
                   </div>
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full border border-ink bg-white" aria-hidden="true">
+                  <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full border border-ink bg-white sm:mt-3 sm:h-2" aria-hidden="true">
                     <div className={`h-full ${item.bar}`} />
                   </div>
                 </li>
@@ -478,21 +468,16 @@ function Details({ event }: { event: EventDetail }) {
           </article>
 
           {/* 3. Rules */}
-          <article className="card-gdg p-4 shadow-gdg-yellow sm:p-7">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-lg font-bold tracking-tight sm:text-xl">Rules</h3>
-              <p className="font-mono text-[11px] font-bold tracking-wider text-ink-muted uppercase sm:text-xs">
-                Teams of {event.teamSize} • No solo entries
-              </p>
-            </div>
+          <article className="card-gdg p-3.5 shadow-gdg-yellow sm:p-7">
+            <h3 className="text-base font-bold tracking-tight sm:text-xl">Rules</h3>
 
-            <ol className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3.5">
+            <ol className="mt-3 grid grid-cols-1 gap-2 sm:mt-4 sm:grid-cols-2 sm:gap-3.5">
               {rules.map((rule, i) => (
-                <li key={rule} className="flex items-start gap-3 rounded-xl border-2 border-ink/15 bg-surface/40 p-3.5 sm:rounded-2xl sm:p-4">
-                  <span className="shrink-0 rounded-lg border-2 border-ink bg-pastel-yellow px-2 py-0.5 font-mono text-[11px] font-bold text-ink">
+                <li key={rule} className="flex items-start gap-2.5 rounded-lg border-2 border-ink/15 bg-surface/40 px-3 py-2.5 sm:gap-3 sm:rounded-2xl sm:p-4">
+                  <span className="shrink-0 rounded-md border-2 border-ink bg-pastel-yellow px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink sm:rounded-lg sm:px-2 sm:text-[11px]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <p className="text-xs leading-relaxed font-medium text-ink sm:text-sm">{rule}</p>
+                  <p className="text-xs leading-snug font-medium text-ink sm:text-sm sm:leading-relaxed">{rule}</p>
                 </li>
               ))}
             </ol>
@@ -515,7 +500,7 @@ function PrizesSection({ event }: { event: EventDetail }) {
   const partnerName = event.partnerSignup?.name;
 
   return (
-    <section id="prizes" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-white py-10 sm:py-16 lg:py-20">
+    <section id="prizes" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-white py-8 sm:py-16 lg:py-20">
       <img
         src="/brand/arches.svg"
         alt=""
@@ -528,15 +513,13 @@ function PrizesSection({ event }: { event: EventDetail }) {
           kicker="Prizes & Merch"
           title="What the top teams"
           highlight="take home."
-          intro="Cash prizes, branded merch and an in-person celebration at the GDG OAU Community Hangout."
-          tint="bg-pastel-yellow"
         />
 
         {/* 3-Step Metallic Podium: always 3-across (2nd Silver left, 1st Gold tallest center, 3rd Bronze right) */}
-        <div className="mx-auto mt-8 grid max-w-4xl grid-cols-[1fr_1.16fr_1fr] items-end gap-2 sm:mt-12 sm:grid-cols-3 sm:gap-5">
+        <div className="mx-auto mt-5 grid max-w-4xl grid-cols-[1fr_1.16fr_1fr] items-end gap-2 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           {/* 2nd Place: Silver (Left) */}
           {second ? (
-            <article className="podium-metal podium-silver flex min-h-[156px] flex-col justify-between p-2.5 sm:min-h-[255px] sm:p-6">
+            <article className="podium-metal podium-silver flex min-h-[136px] flex-col justify-between p-2.5 sm:min-h-[255px] sm:p-6">
               <div className="relative z-10 flex items-center justify-between gap-1">
                 <span className="rounded-full border-2 border-ink bg-white px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase sm:px-3 sm:text-xs">
                   2nd
@@ -550,17 +533,12 @@ function PrizesSection({ event }: { event: EventDetail }) {
                 </p>
                 <p className="mt-1 text-[11px] font-bold text-ink sm:mt-2 sm:text-sm">{second.label}</p>
               </div>
-
-              <p className="relative z-10 text-[10px] leading-tight font-medium text-ink/80 sm:text-xs">
-                <span className="block">+ {partnerName ? `${partnerName} merch` : "Event merch"}</span>
-                <span className="block">&amp; Dec 19 hangout</span>
-              </p>
             </article>
           ) : null}
 
           {/* 1st Place: Gold (Tallest, Center) */}
           {first ? (
-            <article className="podium-metal podium-gold flex min-h-[192px] flex-col justify-between p-2.5 sm:min-h-[315px] sm:p-7">
+            <article className="podium-metal podium-gold flex min-h-[168px] flex-col justify-between p-2.5 sm:min-h-[315px] sm:p-7">
               <div className="relative z-10 flex items-center justify-between gap-1">
                 <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-white px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase sm:gap-1.5 sm:px-3 sm:text-xs">
                   <Icon icon={ChampionIcon} size={12} className="sm:size-3.5" />
@@ -575,17 +553,12 @@ function PrizesSection({ event }: { event: EventDetail }) {
                 </p>
                 <p className="mt-1 text-xs font-bold text-ink sm:mt-2 sm:text-base">{first.label}</p>
               </div>
-
-              <p className="relative z-10 text-[10px] leading-tight font-medium text-ink/85 sm:text-sm">
-                <span className="block">+ {partnerName ? `${partnerName} merch` : "Event merch"}</span>
-                <span className="block">&amp; Dec 19 hangout</span>
-              </p>
             </article>
           ) : null}
 
           {/* 3rd Place: Bronze (Shortest, Right) */}
           {third ? (
-            <article className="podium-metal podium-bronze flex min-h-[136px] flex-col justify-between p-2.5 sm:min-h-[210px] sm:p-6">
+            <article className="podium-metal podium-bronze flex min-h-[120px] flex-col justify-between p-2.5 sm:min-h-[210px] sm:p-6">
               <div className="relative z-10 flex items-center justify-between gap-1">
                 <span className="rounded-full border-2 border-ink bg-white px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider uppercase sm:px-3 sm:text-xs">
                   3rd
@@ -599,17 +572,14 @@ function PrizesSection({ event }: { event: EventDetail }) {
                 </p>
                 <p className="mt-1 text-[11px] font-bold text-ink sm:mt-2 sm:text-sm">{third.label}</p>
               </div>
-
-              <p className="relative z-10 text-[10px] leading-tight font-medium text-ink/85 sm:text-xs">
-                <span className="block">+ {partnerName ? `${partnerName} merch` : "Event merch"}</span>
-                <span className="block">&amp; Dec 19 hangout</span>
-              </p>
             </article>
           ) : null}
         </div>
 
-        {/* Judges' Choice + Merch & Community Hangout perks */}
-        <div className="mx-auto mt-5 grid max-w-4xl grid-cols-1 gap-3.5 sm:mt-6 sm:grid-cols-2 sm:gap-5">
+        {/* Extra prizes from the event data, if any, then the merch perks. Merch fills the row when it's alone. */}
+        <div
+          className={`mx-auto mt-4 grid grid-cols-1 gap-3 sm:mt-6 sm:gap-5 ${bonusPrizes.length > 0 ? "max-w-4xl sm:grid-cols-2" : "max-w-2xl"}`}
+        >
           {bonusPrizes.map((prize) => (
             <article key={prize.label} className="card-gdg flex items-center justify-between gap-4 p-4 shadow-gdg-blue sm:p-5">
               <div className="flex items-start gap-3">
@@ -625,15 +595,15 @@ function PrizesSection({ event }: { event: EventDetail }) {
             </article>
           ))}
 
-          <article className="card-gdg flex items-start gap-3.5 bg-pastel-yellow/35 p-4 shadow-gdg-green sm:p-5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-ink bg-white text-ink">
-              <Icon icon={GiftIcon} size={20} />
+          <article className="card-gdg flex items-start gap-3 bg-pastel-yellow/35 p-3.5 shadow-gdg-green sm:gap-3.5 sm:p-5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg border-2 border-ink bg-white text-ink sm:size-10 sm:rounded-xl">
+              <Icon icon={GiftIcon} size={18} />
             </span>
             <div>
-              <p className="font-mono text-[11px] font-bold tracking-wider text-ink-muted uppercase">Merch &amp; Hangout</p>
-              <p className="mt-0.5 text-sm font-bold text-ink sm:text-base">Swag, showcase and live celebration</p>
+              <p className="font-mono text-[10px] font-bold tracking-wider text-ink-muted uppercase sm:text-[11px]">Every winning team</p>
+              <p className="mt-0.5 text-sm font-bold text-ink sm:text-base">Merch and a spotlight</p>
               <p className="mt-1 text-xs leading-snug font-medium text-ink-muted">
-                Branded merch, project spotlight across GDG OAU channels, and winner celebration at the Dec 19 Community Hangout.
+                {partnerName ? `${partnerName} merch` : "Event merch"}, plus your project shared across GDG OAU channels.
               </p>
             </div>
           </article>
@@ -651,28 +621,28 @@ function FaqSection({ event }: { event: EventDetail }) {
   const items = [
     {
       q: "Who can join, and can I enter alone?",
-      a: `Builders Jam is open to OAU student builders. Every team must have exactly ${event.teamSize} members, with no solo entries. Sign in with Google, register individually, then start a team or join with an invite link.`,
+      a: `No. It is open to OAU students in teams of exactly ${event.teamSize}.`,
     },
     {
       q: `Is using the ${partnerName} API mandatory?`,
-      a: `Yes. Every submitted project must integrate working ${partnerName} payment functionality. You can use any other supporting frameworks or tools you like, but submissions without a working ${partnerName} integration will not be evaluated.`,
+      a: `Yes. Use any other tools you like, but projects without working ${partnerName} payments are not judged.`,
     },
     {
       q: "What do we need to submit before the deadline?",
-      a: `Submit your working software project on build.gdgoau.com by ${deadline}. Include your project name, description, problem and solution overview, source code repository, live link (if applicable) and a demo or presentation.`,
+      a: `Your project name, what it does, the problem it solves, your code repository, a live link if you have one, and a demo. Due ${deadline}.`,
     },
     {
       q: "Who owns the code our team builds?",
-      a: "Your team keeps 100% ownership of your source code, designs and intellectual property. GDG OAU and our partner only showcase your project title, public demo links and screenshots for event recaps.",
+      a: "Your team does, 100%. GDG OAU and our partner only show your project title, demo link and screenshots in event recaps.",
     },
     {
       q: "What happens after submissions close?",
-      a: "Judges review working builds and verify live API activations from Dec 15 to 17. Winners are announced on Dec 18, followed by the in-person celebration, merch pickup and networking at the GDG OAU Community Hangout on Dec 19.",
+      a: "Judges test each working build and its live payments, then winners are announced. Dates are in the schedule above.",
     },
   ];
 
   return (
-    <section id="faq" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-pastel-yellow py-10 sm:py-16 lg:py-20">
+    <section id="faq" className="relative scroll-mt-20 overflow-hidden border-b-2 border-ink bg-pastel-yellow py-8 sm:py-16 lg:py-20">
       <img
         src="/brand/slashes-outline.svg"
         alt=""
@@ -685,11 +655,9 @@ function FaqSection({ event }: { event: EventDetail }) {
           kicker="FAQ"
           title="Common questions,"
           highlight="answered."
-          intro="Quick answers on team size, submissions, judging and what happens after the deadline."
-          tint="bg-pastel-blue"
         />
 
-        <div className="mx-auto mt-8 max-w-3xl space-y-3 sm:mt-10 sm:space-y-3.5">
+        <div className="mx-auto mt-5 max-w-3xl space-y-2.5 sm:mt-10 sm:space-y-3.5">
           {items.map((item, i) => {
             const isOpen = openIndex === i;
             return (
@@ -698,20 +666,20 @@ function FaqSection({ event }: { event: EventDetail }) {
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenIndex(isOpen ? null : i)}
-                  className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left text-sm font-bold text-ink sm:px-6 sm:py-4 sm:text-base"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 text-left text-[13px] leading-snug font-bold text-ink sm:min-h-12 sm:gap-4 sm:px-6 sm:py-4 sm:text-base"
                 >
                   <span>{item.q}</span>
                   <span
-                    className={`grid size-8 shrink-0 place-items-center rounded-full border-2 border-ink bg-pastel-yellow transition-transform duration-150 ${
+                    className={`grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink bg-pastel-yellow transition-transform sm:size-8 duration-150 ${
                       isOpen ? "rotate-180" : ""
                     }`}
                     aria-hidden="true"
                   >
-                    <Icon icon={ArrowDown01Icon} size={16} />
+                    <Icon icon={ArrowDown01Icon} size={14} />
                   </span>
                 </button>
                 {isOpen ? (
-                  <div className="border-t-2 border-ink/10 px-4 pt-3 pb-4 text-xs leading-relaxed font-medium text-ink-muted sm:px-6 sm:pt-3.5 sm:pb-5 sm:text-sm">
+                  <div className="border-t-2 border-ink/10 px-3.5 pt-2.5 pb-3 text-xs leading-relaxed font-medium text-ink-muted sm:px-6 sm:pt-3.5 sm:pb-5 sm:text-sm">
                     {item.a}
                   </div>
                 ) : null}
@@ -731,14 +699,14 @@ function Closing({ event }: { event: EventDetail }) {
   const friendsPhrase = `${countWord(friendsCount)} ${friendsCount === 1 ? "friend" : "friends"}`;
 
   return (
-    <section className="bg-white py-10 sm:py-16 lg:py-20">
+    <section className="bg-white py-8 sm:py-16 lg:py-20">
       <div className="wrap">
-        <div className="card-ink mx-auto max-w-4xl space-y-4 p-6 text-center shadow-gdg-yellow sm:p-12">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">{staff ? "Ready to review?" : "Ready to build?"}</h2>
-          <p className="mx-auto max-w-xl text-sm leading-relaxed font-medium text-white/85 sm:text-lg">
+        <div className="card-ink mx-auto max-w-4xl space-y-3 p-5 text-center shadow-gdg-yellow sm:space-y-4 sm:p-12">
+          <h2 className="text-xl font-bold tracking-tight sm:text-4xl">{staff ? "Ready to review?" : "Ready to build?"}</h2>
+          <p className="mx-auto max-w-xl text-[13px] leading-relaxed font-medium text-white/85 sm:text-lg">
             {staff
               ? "Open the admin dashboard to inspect submitted projects, demos, screenshots, and download exports."
-              : `Sign in, register and bring ${friendsPhrase}. Teams of ${event.teamSize}, no solo entries.`}
+              : `Sign in, register and bring ${friendsPhrase}.`}
           </p>
           <div className="pt-1 sm:pt-2">
             {staff ? (
