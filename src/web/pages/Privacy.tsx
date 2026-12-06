@@ -1,4 +1,4 @@
-import { ArrowLeft01Icon, Shield01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { Link } from "react-router";
 import { Icon } from "../components/Icon";
 import { useCurrentEvent } from "../lib/events";
@@ -8,32 +8,29 @@ export function Privacy() {
   const partnerName = event?.partnerSignup?.name;
 
   return (
-    <div className="min-h-[calc(100dvh-5rem)] bg-surface py-8 sm:py-14">
+    <div className="min-h-[calc(100dvh-5rem)] bg-surface py-4 sm:py-14">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <div className="mb-4">
+        <div className="mb-2 sm:mb-4">
           <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-ink hover:text-link">
             <Icon icon={ArrowLeft01Icon} size={17} />
             <span>Back to {event?.name ?? "GDG Builds"}</span>
           </Link>
         </div>
 
-        <article className="panel space-y-7 p-5 sm:p-10" aria-labelledby="privacy-heading">
-          <header className="space-y-3 border-b-2 border-ink/10 pb-6">
-            <span className="inline-flex items-center gap-1.5 border-2 border-ink bg-pastel-green px-3 py-1 font-mono text-xs font-bold tracking-wider uppercase">
-              <Icon icon={Shield01Icon} size={15} />
-              <span>GDG on Campus OAU</span>
-            </span>
-            <h1 id="privacy-heading" className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <article className="panel space-y-5 p-4 sm:space-y-7 sm:p-10" aria-labelledby="privacy-heading">
+          <header className="space-y-2.5 border-b-2 border-ink/10 pb-4 sm:space-y-3 sm:pb-6">
+            <span className="eyebrow">GDG on Campus OAU</span>
+            <h1 id="privacy-heading" className="text-2xl font-bold tracking-tight sm:text-4xl">
               Privacy Policy
             </h1>
-            <p className="text-sm font-medium text-ink-muted">
+            <p className="text-[13px] font-medium text-ink-muted sm:text-sm">
               GDG Builds ({event?.name ?? "Hackathons"}) • Last updated December 2026
             </p>
           </header>
 
-          <div className="space-y-6 text-sm leading-relaxed text-ink/90 sm:text-base">
+          <div className="space-y-5 text-[13px] leading-relaxed sm:space-y-6 text-ink/90 sm:text-base">
             <section className="space-y-2">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">1. Who runs this site</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">1. Who runs this site</h2>
               <p>
                 GDG Builds (<strong>build.gdgoau.com</strong>) is operated by{" "}
                 <strong>Google Developer Group on Campus, Obafemi Awolowo University (GDG on Campus OAU)</strong>, an independent,
@@ -47,7 +44,7 @@ export function Privacy() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">2. Information we collect</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">2. Information we collect</h2>
               <p>We only collect what is needed to run the hackathon, verify eligibility, form teams, and judge projects:</p>
               <ul className="list-disc space-y-2 pl-5">
                 <li>
@@ -76,7 +73,7 @@ export function Privacy() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">3. How we use your information</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">3. How we use your information</h2>
               <ul className="list-disc space-y-2 pl-5">
                 <li>Register you for the hackathon and manage team invites and team size checks.</li>
                 <li>Verify partner account signups and working API integrations during judging.</li>
@@ -90,7 +87,7 @@ export function Privacy() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">4. Sharing and third-party services</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">4. Sharing and third-party services</h2>
               <p>
                 <strong>We do not sell or rent your personal data.</strong> Your information is shared only in these narrow cases:
               </p>
@@ -109,7 +106,7 @@ export function Privacy() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">5. Ideas and project ownership</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">5. Ideas and project ownership</h2>
               <p>
                 Your team keeps ownership of the source code you write for the hackathon. However,{" "}
                 <strong>hackathon ideas and concepts are not confidential or exclusive</strong>. By participating and sharing your
@@ -124,7 +121,7 @@ export function Privacy() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">6. Security and retention</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">6. Security and retention</h2>
               <p>
                 All connections use HTTPS, staff actions are protected by role-based permissions and logged in an append-only audit log,
                 and uploaded screenshots stay in private storage rather than public links. We keep registration records only for as long
@@ -134,7 +131,7 @@ export function Privacy() {
             </section>
 
             <section className="space-y-2">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">7. Your rights under the NDPA 2023</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">7. Your rights under the NDPA 2023</h2>
               <p>Under the Nigeria Data Protection Act 2023, you have the right to:</p>
               <ul className="list-disc space-y-1.5 pl-5">
                 <li>Ask what personal data we hold about you.</li>
@@ -144,7 +141,7 @@ export function Privacy() {
             </section>
 
             <section className="space-y-2 border-t-2 border-ink/10 pt-5">
-              <h2 className="text-lg font-bold text-ink sm:text-xl">8. Contact us</h2>
+              <h2 className="text-base font-bold text-ink sm:text-xl">8. Contact us</h2>
               <p>
                 For privacy questions or data deletion requests, email{" "}
                 <a href="mailto:info@gdgoau.com" className="font-bold text-link underline underline-offset-4 hover:text-ink">

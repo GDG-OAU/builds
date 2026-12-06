@@ -137,7 +137,7 @@ function DownloadZipMenu({ slug, submittedCount, totalCount }: { slug: string; s
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-2 w-72 border-2 border-ink bg-white py-1 shadow-gdg"
+          className="absolute left-0 z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] border-2 border-ink bg-white py-1 shadow-gdg sm:right-0 sm:left-auto"
         >
           <a
             role="menuitem"
@@ -318,15 +318,10 @@ function TeamDetailDialog({
       className="m-auto h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-ink/70 sm:h-[min(92dvh,920px)] sm:max-w-4xl"
     >
       <div className="panel flex h-full flex-col overflow-hidden bg-white">
-        <div className="flex items-start justify-between gap-4 border-b-2 border-ink bg-pastel-yellow/35 px-5 py-4 sm:px-7">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-ink bg-pastel-yellow/35 px-4 py-3 sm:px-7 sm:py-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <SubmissionChip team={team} />
-              <span className="font-mono text-xs font-bold text-ink-muted uppercase">
-                {team.members.length}/{event.teamSize} members
-              </span>
-            </div>
-            <h2 id="team-modal-title" className="mt-1.5 truncate text-2xl font-bold tracking-tight sm:text-3xl">
+            <SubmissionChip team={team} />
+            <h2 id="team-modal-title" className="mt-1.5 truncate text-xl font-bold tracking-tight sm:text-3xl">
               {team.name}
             </h2>
           </div>
@@ -334,20 +329,20 @@ function TeamDetailDialog({
             type="button"
             onClick={() => dialog.current?.close()}
             aria-label="Close team details"
-            className="grid size-11 shrink-0 cursor-pointer place-items-center border-2 border-ink bg-white text-ink hover:bg-surface"
+            className="grid size-9 shrink-0 cursor-pointer place-items-center border-2 border-ink bg-white text-ink hover:bg-surface sm:size-11"
           >
             <Icon icon={Cancel01Icon} size={18} />
           </button>
         </div>
 
-        <div className="flex-1 space-y-7 overflow-y-auto p-5 sm:p-7">
+        <div className="flex-1 space-y-6 overflow-y-auto p-4 sm:space-y-7 sm:p-7">
           <section>
-            <p className="font-mono text-xs font-bold tracking-wider text-link uppercase">Project submission</p>
+            <p className="eyebrow">Project</p>
             {sub ? (
-              <div className="mt-3 space-y-5 border-2 border-ink bg-white p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-ink/10 pb-4">
+              <div className="mt-2 space-y-4 sm:space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-xl font-bold tracking-tight sm:text-2xl">{sub.projectName}</h3>
+                    <h3 className="text-lg font-bold tracking-tight sm:text-2xl">{sub.projectName}</h3>
                     <p className="mt-1 text-xs font-medium text-ink-muted">
                       {sub.finalizedAt
                         ? `Finalized ${formatDay(sub.finalizedAt)}, ${formatTime(sub.finalizedAt)}`
@@ -356,24 +351,22 @@ function TeamDetailDialog({
                   </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <a href={sub.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-primary justify-between text-left text-sm">
-                    <span>Project link</span>
-                    <Icon icon={ArrowUpRight01Icon} size={16} />
+                <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-bold">
+                  <a href={sub.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link hover:underline">
+                    Project link
+                    <Icon icon={ArrowUpRight01Icon} size={14} />
                   </a>
-                  <a href={sub.presentationUrl} target="_blank" rel="noopener noreferrer" className="btn-quiet justify-between text-left text-sm">
-                    <span>Project demo</span>
-                    <Icon icon={ArrowUpRight01Icon} size={16} />
+                  <a href={sub.presentationUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link hover:underline">
+                    Demo
+                    <Icon icon={ArrowUpRight01Icon} size={14} />
                   </a>
                   {sub.githubUrl ? (
-                    <a href={sub.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-quiet justify-between text-left text-sm">
-                      <span>GitHub repo</span>
-                      <Icon icon={ArrowUpRight01Icon} size={16} />
+                    <a href={sub.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1 text-link hover:underline">
+                      GitHub
+                      <Icon icon={ArrowUpRight01Icon} size={14} />
                     </a>
                   ) : (
-                    <div className="flex min-h-11 items-center border-2 border-dashed border-ink/20 px-4 text-xs font-medium text-ink-muted">
-                      No GitHub link
-                    </div>
+                    <span className="inline-flex min-h-9 items-center font-medium text-ink-muted">No GitHub link</span>
                   )}
                 </div>
 
@@ -395,7 +388,7 @@ function TeamDetailDialog({
                 {sub.hasScreenshot ? (
                   <div className="border-t-2 border-ink/10 pt-4">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-mono text-xs font-bold tracking-wider text-ink-muted uppercase">Project screenshot</p>
+                      <p className="eyebrow">Screenshot</p>
                       <a
                         href={adminSubmissionScreenshotUrl(event.slug, sub.id, sub.updatedAt)}
                         target="_blank"
@@ -417,21 +410,21 @@ function TeamDetailDialog({
                 ) : null}
               </div>
             ) : (
-              <p className="mt-3 border-2 border-dashed border-ink/30 bg-surface/50 p-5 text-sm font-medium text-ink-muted">
-                This team hasn&apos;t submitted a project yet.
+              <p className="mt-2 text-sm text-ink-muted">
+                No project submitted yet.
               </p>
             )}
           </section>
 
           <section>
-            <p className="font-mono text-xs font-bold tracking-wider text-link uppercase">
-              Team members ({team.members.length}/{event.teamSize})
+            <p className="eyebrow">
+              Members ({team.members.length}/{event.teamSize})
             </p>
-            <div className="mt-3 space-y-3">
+            <div className="mt-1">
               {team.members.map((m) => {
                 const open = inspectMember?.id === m.id;
                 return (
-                  <div key={m.id} className="border-2 border-ink/20 bg-white p-4">
+                  <div key={m.id} className="border-t-2 border-ink/10 py-3 first:border-t-0">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -563,7 +556,7 @@ function TeamsGrid({ event, teams, isSuperAdmin }: { event: EventDetail; teams: 
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by team name, project, member or email…"
+            placeholder="Search teams or people"
             className="field pl-11"
           />
         </label>
@@ -578,7 +571,7 @@ function TeamsGrid({ event, teams, isSuperAdmin }: { event: EventDetail; teams: 
       </div>
 
       {visible.length === 0 ? (
-        <p className="mt-8 border-2 border-dashed border-ink/25 bg-surface/50 p-8 text-center text-sm font-medium text-ink-muted">
+        <p className="mt-8 border-2 border-dashed border-ink/25 bg-surface/50 p-5 text-center sm:p-8 text-sm font-medium text-ink-muted">
           {teams.length === 0
             ? isSuperAdmin
               ? "No teams created yet."
@@ -586,7 +579,7 @@ function TeamsGrid({ event, teams, isSuperAdmin }: { event: EventDetail; teams: 
             : "No teams match that filter."}
         </p>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {visible.map((team) => {
             const approvedCount = team.members.filter((m) => m.proofStatus === "approved").length;
             const waitingCount = team.members.filter((m) => m.proofStatus === "pending").length;
@@ -595,10 +588,10 @@ function TeamsGrid({ event, teams, isSuperAdmin }: { event: EventDetail; teams: 
                 key={team.id}
                 type="button"
                 onClick={() => setOpenTeamId(team.id)}
-                className="panel flex h-full cursor-pointer flex-col p-5 text-left transition-colors hover:bg-pastel-yellow/20"
+                className="panel flex h-full min-w-0 cursor-pointer flex-col p-3.5 text-left transition-colors hover:bg-pastel-yellow/20 sm:p-5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="truncate text-lg font-bold tracking-tight text-ink">{team.name}</h3>
+                  <h3 className="min-w-0 truncate text-base font-bold tracking-tight text-ink sm:text-lg">{team.name}</h3>
                   <SubmissionChip team={team} />
                 </div>
 
@@ -680,7 +673,7 @@ function RegistrationsQueue({ event }: { event: EventDetail }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, email, team or phone…"
+            placeholder="Search people"
             className="field pl-11"
           />
         </label>
@@ -786,15 +779,15 @@ function AdminsManager({ event }: { event: EventDetail }) {
 
   return (
     <div className="space-y-6">
-      <section className="panel p-5 sm:p-6">
-        <h2 className="text-xl font-bold tracking-tight">Add an admin by Gmail</h2>
+      <section className="panel p-4 sm:p-6">
+        <h2 className="text-lg font-bold tracking-tight sm:text-xl">Add an admin by Gmail</h2>
         <p className="mt-1 text-sm text-ink-muted">
-          Enter their Google email below. Once added, signing in with Google takes them straight to the dashboard and fills in their name.
+          They get access the first time they sign in with Google.
         </p>
 
         <form onSubmit={onSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="block flex-1">
-            <span className="text-sm font-medium">Google email</span>
+            <span className="text-[13px] font-medium sm:text-sm">Google email</span>
             <input
               type="email"
               required
@@ -831,7 +824,7 @@ function AdminsManager({ event }: { event: EventDetail }) {
       {error ? <p className="text-bad">{safeErrorMessage(error, "Couldn't load admins.")}</p> : null}
 
       {data ? (
-        <section className="panel p-5 sm:p-6">
+        <section className="panel p-4 sm:p-6">
           <h3 className="text-lg font-bold tracking-tight">Admins ({rows.length})</h3>
           <ul className="mt-4 divide-y divide-ink/15">
             {rows.map((row) => {
@@ -930,11 +923,11 @@ export function Review() {
 
   if (!me) {
     return (
-      <div className="wrap py-14">
-        <section className="panel mx-auto max-w-lg p-6 sm:p-8">
-          <span className="badge">{event.name}</span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight">Admin sign in</h1>
-          <p className="mt-2 text-ink-muted">Sign in with your Google admin email to open the dashboard.</p>
+      <div className="wrap py-6 sm:py-14">
+        <section className="panel mx-auto max-w-lg p-5 sm:p-8">
+          <span className="eyebrow">{event.name}</span>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Admin sign in</h1>
+          <p className="mt-2 text-sm text-ink-muted sm:text-base">Use your Google admin email.</p>
           <button type="button" onClick={requestSignIn} className="btn-primary mt-6">
             <GoogleG className="size-4 shrink-0" />
             Sign in with Google
@@ -946,8 +939,8 @@ export function Review() {
 
   if (teamsError instanceof ApiError && teamsError.status === 403) {
     return (
-      <div className="wrap py-14">
-        <section className="panel mx-auto max-w-lg p-6 sm:p-8">
+      <div className="wrap py-6 sm:py-14">
+        <section className="panel mx-auto max-w-lg p-5 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight">Admins only</h1>
           <p className="mt-2 text-ink-muted">
             Your account (<span className="font-mono text-ink">{me.email}</span>) doesn&apos;t have admin access yet. Ask an admin to add
@@ -962,16 +955,11 @@ export function Review() {
   const isSuperAdmin = hasPermission(me, "role:grant_admin");
 
   return (
-    <div className="wrap py-10 sm:py-14">
-      <span className="badge">{event.name}</span>
+    <div className="wrap py-5 sm:py-14">
+      <span className="eyebrow">{event.name}</span>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{isSuperAdmin ? "Admin dashboard" : "Submitted projects"}</h1>
-          <p className="mt-1.5 text-sm text-ink-muted">
-            {isSuperAdmin
-              ? "Click any team to inspect their project, links, and screenshots."
-              : "Click any submitted project to view its details, links, demo, and screenshots."}
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">{isSuperAdmin ? "Admin dashboard" : "Submitted projects"}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -994,32 +982,32 @@ export function Review() {
 
       {stats ? (
         isSuperAdmin ? (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="mt-4 grid grid-cols-3 gap-1.5 sm:mt-6 sm:grid-cols-5 sm:gap-3">
             {[
               { label: "Participants", value: stats.participants },
-              { label: "Teams", value: `${stats.fullTeams}/${stats.teams}`, hint: "complete" },
+              { label: "Full teams", value: `${stats.fullTeams}/${stats.teams}`, hint: "complete" },
               { label: "Finalized", value: stats.finalizedTeams },
               { label: "Drafts", value: stats.submittedTeams - stats.finalizedTeams },
               { label: "Pending proofs", value: stats.pendingProofs },
             ].map((item) => (
-              <div key={item.label} className="flex flex-col justify-between border-2 border-ink bg-white px-4 py-3 shadow-gdg-sm">
-                <p className="font-mono text-[11px] font-bold tracking-wider text-ink-muted uppercase">{item.label}</p>
-                <p className="mt-2 text-right font-mono text-2xl font-bold tabular-nums text-ink">
-                  {item.hint ? <span className="mr-1.5 font-sans text-xs font-medium text-ink-muted">{item.hint}</span> : null}
+              <div key={item.label} className="flex flex-col justify-between border-2 border-ink bg-white px-2 py-1.5 shadow-gdg-sm sm:px-4 sm:py-3">
+                <p className="font-mono text-[9px] leading-tight font-bold tracking-wider text-ink-muted uppercase sm:text-[11px]">{item.label}</p>
+                <p className="mt-1 text-right font-mono text-lg font-bold tabular-nums text-ink sm:mt-2 sm:text-2xl">
+                  {item.hint ? <span className="mr-1 hidden font-sans text-xs font-medium text-ink-muted sm:inline">{item.hint}</span> : null}
                   {item.value}
                 </p>
               </div>
             ))}
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:max-w-md">
+          <div className="mt-4 grid grid-cols-2 gap-1.5 sm:mt-6 sm:max-w-md sm:gap-3">
             {[
               { label: "Submitted", value: stats.submittedTeams },
               { label: "Finalized", value: stats.finalizedTeams },
             ].map((item) => (
-              <div key={item.label} className="flex flex-col justify-between border-2 border-ink bg-white px-4 py-3 shadow-gdg-sm">
-                <p className="font-mono text-[11px] font-bold tracking-wider text-ink-muted uppercase">{item.label}</p>
-                <p className="mt-2 text-right font-mono text-2xl font-bold tabular-nums text-ink">{item.value}</p>
+              <div key={item.label} className="flex flex-col justify-between border-2 border-ink bg-white px-2 py-1.5 shadow-gdg-sm sm:px-4 sm:py-3">
+                <p className="font-mono text-[9px] leading-tight font-bold tracking-wider text-ink-muted uppercase sm:text-[11px]">{item.label}</p>
+                <p className="mt-1 text-right font-mono text-lg font-bold tabular-nums text-ink sm:mt-2 sm:text-2xl">{item.value}</p>
               </div>
             ))}
           </div>
@@ -1027,11 +1015,11 @@ export function Review() {
       ) : null}
 
       {isSuperAdmin ? (
-        <div className="mt-8 border-b-2 border-ink pb-4">
-          <div role="tablist" aria-label="Admin sections" className="grid grid-cols-1 gap-2.5 sm:inline-grid sm:grid-cols-3">
+        <div className="mt-5 border-b-2 border-ink pb-3 sm:mt-8 sm:pb-4">
+          <div role="tablist" aria-label="Admin sections" className="grid grid-cols-3 gap-1.5 sm:inline-grid sm:gap-2.5">
             {[
-              { key: "teams" as const, label: "Teams & projects", count: stats?.teams },
-              { key: "registrations" as const, label: "Registrations", count: stats?.participants },
+              { key: "teams" as const, label: "Teams", count: stats?.teams },
+              { key: "registrations" as const, label: "People", count: stats?.participants },
               { key: "admins" as const, label: "Admins", count: undefined },
             ].map((item) => (
               <button
@@ -1040,7 +1028,7 @@ export function Review() {
                 role="tab"
                 aria-selected={tab === item.key}
                 onClick={() => setTab(item.key)}
-                className={`inline-flex min-h-11 min-w-[176px] cursor-pointer items-center justify-between gap-3 border-2 border-ink px-4 py-2 text-sm font-bold transition-colors ${
+                className={`inline-flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-1.5 border-2 border-ink px-2.5 py-1.5 text-xs font-bold transition-colors sm:min-h-11 sm:min-w-[176px] sm:gap-3 sm:px-4 sm:py-2 sm:text-sm ${
                   tab === item.key ? "bg-ink text-white shadow-gdg-blue" : "bg-white text-ink hover:bg-pastel-yellow/50"
                 }`}
               >

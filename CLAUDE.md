@@ -11,6 +11,7 @@ Project showcase, voting and leaderboards for GDG hackathons. One Cloudflare Wor
 - `pnpm check`: just the code rules in `scripts/check.ts`
 - `pnpm test`: tests in the Workers runtime with a throwaway D1
 - `pnpm db:generate`: new migration from the schema; `pnpm db:migrate:local` applies it locally
+- `pnpm dev:seed <event-slug>`: local staging. Fills the local database with test people, teams and a draft, and prints a session cookie for an admin, a new person, a half-full team and a full team, so every signed-in screen can be checked without Google or a deploy. Local only.
 - `pnpm cf-typegen`: refresh `worker-configuration.d.ts` after changing `wrangler.jsonc`
 
 ## Map
