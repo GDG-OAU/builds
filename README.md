@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/GDG-OAU/builds/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GDG-OAU/builds/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/GDG-on-Campus-OAU/builds/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/GDG-on-Campus-OAU/builds/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black">
   <img alt="Tailwind 4" src="https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white">

@@ -59,6 +59,8 @@ export const eventContentSchema = z.object({
     .array(z.object({ name: z.string().trim().min(1).max(60), url: httpsUrl, logoPath: sitePath.nullable().default(null) }))
     .max(10)
     .default([]),
+  /** The official chat group (WhatsApp, Discord...). Registered people see it on their team page and in the welcome email. */
+  community: z.object({ name: z.string().trim().min(2).max(60), url: httpsUrl }).nullable().default(null),
   /** Link-preview image for this event (render one with scripts/render-og.sh). Null uses the site default. */
   ogImagePath: sitePath.nullable().default(null),
 });

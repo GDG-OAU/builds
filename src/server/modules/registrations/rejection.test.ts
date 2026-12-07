@@ -3,7 +3,8 @@ import type { SubmissionInput } from "../../../shared/projects";
 import { actor, bucket, db, details, makeEvent, makeUser, pngProof } from "../../../../test/helpers";
 import { EmailSendError, sendEmails } from "../../lib/email";
 import { getMySubmission, upsertSubmission } from "../projects/service";
-import { proofRejectedEmails } from "./emails";
+import { proofRejectedEmails, registeredEmail, registeredEmailKey } from "./emails";
+import { eventContentSchema } from "../../../shared/events";
 import {
   createTeam,
   getMyRegistration,
@@ -150,6 +151,52 @@ describe("proof rejected emails", () => {
     expect(only).toHaveLength(1);
     expect(only[0]!.subject).toBe("Builders Jam 2026: send a new Novac screenshot");
     expect(only[0]!.text).not.toContain("final submission");
+  });
+});
+
+describe("welcome email", () => {
+  const input = {
+    siteUrl: "https://build.example.com/",
+    eventName: "Builders Jam 2026",
+    hostName: "GDG on Campus OAU",
+    imageUrl: "https://build.example.com/og/builders-jam.jpg",
+    community: { name: "Builders Jam WhatsApp group", url: "https://chat.whatsapp.com/abc123" },
+    person: { name: "Kemi <i>Lawal</i>", email: "kemi@example.com" },
+  };
+
+  it("sends the person to the group, with their team page linked", () => {
+    const mail = registeredEmail(input);
+    expect(mail).toMatchObject({ to: "kemi@example.com", subject: "You're registered for Builders Jam 2026" });
+    expect(mail.html).toContain('href="https://chat.whatsapp.com/abc123"');
+    expect(mail.html).toContain("Join the group");
+    expect(mail.html).toContain('href="https://build.example.com/register"');
+    expect(mail.text).toContain("Join the Builders Jam WhatsApp group");
+    expect(mail.html).not.toContain("<i>");
+  });
+
+  it("points to the team page when the event has no group", () => {
+    const mail = registeredEmail({ ...input, community: null });
+    expect(mail.html).not.toContain("whatsapp");
+    expect(mail.html).toContain("Open your team page");
+  });
+
+  it("uses one key per person per event, so a retry sends nothing new", () => {
+    expect(registeredEmailKey("ev1", "u1")).toBe("registered/ev1/u1");
+    expect(registeredEmailKey("ev1", "u1")).not.toBe(registeredEmailKey("ev2", "u1"));
+  });
+});
+
+describe("event group link", () => {
+  const base = eventContentSchema.parse({});
+
+  it("is off by default and must be https", () => {
+    expect(base.community).toBeNull();
+    const ok = { ...base, community: { name: "Builders Jam WhatsApp group", url: "https://chat.whatsapp.com/abc123" } };
+    expect(eventContentSchema.safeParse(ok).success).toBe(true);
+    const plain = { ...base, community: { name: "Group", url: "http://chat.whatsapp.com/abc123" } };
+    expect(eventContentSchema.safeParse(plain).success).toBe(false);
+    const script = { ...base, community: { name: "Group", url: "javascript:alert(1)" } };
+    expect(eventContentSchema.safeParse(script).success).toBe(false);
   });
 });
 

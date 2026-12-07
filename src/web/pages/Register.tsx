@@ -234,6 +234,21 @@ function FixProof({ event, status, inTeam }: { event: EventDetail; status: Proof
   );
 }
 
+/** The event's official chat group, for everyone who has registered. */
+function CommunityLink({ event }: { event: EventDetail }) {
+  const community = event.content.community ?? null;
+  if (!community) return null;
+  return (
+    <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+      <p className="text-[13px] sm:text-base">Join the {community.name} for updates and help.</p>
+      <a href={community.url} target="_blank" rel="noopener noreferrer" className="btn-quiet w-full shrink-0 sm:w-auto">
+        Join the group
+        <Icon icon={ArrowUpRight01Icon} />
+      </a>
+    </section>
+  );
+}
+
 /** Auto-joins when arriving via an invite URL after registering, otherwise lets the user start a team. */
 function StartTeam({ event, joinCode }: { event: EventDetail; joinCode: string }) {
   const create = useCreateTeam(event.slug);
@@ -414,6 +429,7 @@ function Flow({ event, joinCode }: { event: EventDetail; joinCode: string }) {
     return (
       <>
         {fixProof}
+        <CommunityLink event={event} />
         <TeamCard event={event} team={reg.team} />
       </>
     );
@@ -423,6 +439,7 @@ function Flow({ event, joinCode }: { event: EventDetail; joinCode: string }) {
   return (
     <>
       {fixProof}
+      <CommunityLink event={event} />
       <div className="mt-6">
         <StartTeam event={event} joinCode={joinCode} />
       </div>

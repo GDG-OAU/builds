@@ -1,16 +1,20 @@
 import { escapeHtml, type EmailMessage } from "../../lib/email";
 
-/** The email sent to a whole team when an organizer rejects one member's signup screenshot. */
+/** Emails people get about their registration: the welcome email, and the one sent when a screenshot is rejected. */
 
 type Person = { name: string; email: string };
 
-export type ProofRejectedInput = {
+/** What every email needs to know about the site and the event. */
+export type EmailEvent = {
   /** The site's own address (BETTER_AUTH_URL), never a request header (SEC-5). */
   siteUrl: string;
   eventName: string;
   hostName: string;
   /** Absolute URL of the event's link-preview image, used as the email header. */
   imageUrl: string | null;
+};
+
+export type ProofRejectedInput = EmailEvent & {
   partner: { name: string; url: string } | null;
   teamName: string | null;
   rejected: Person;
@@ -69,6 +73,39 @@ ${paras}
 </body></html>`;
   const text = [...o.paras.map(paraText), `${o.button.label}: ${o.button.href}`, "", o.footer].join("\n\n");
   return { html, text };
+}
+
+export type RegisteredInput = EmailEvent & {
+  /** The event's official chat group, if it has one. */
+  community: { name: string; url: string } | null;
+  person: Person;
+};
+
+/** One key per person per event, shared with scripts/email-registered.ts, so nobody gets the welcome email twice in a day. */
+export const registeredEmailKey = (eventId: string, userId: string) => `registered/${eventId}/${userId}`;
+
+/** Sent once when someone registers: confirms it and points them to the chat group. */
+export function registeredEmail(input: RegisteredInput): EmailMessage {
+  const site = input.siteUrl.replace(/\/+$/, "");
+  const teamPage = `${site}/register`;
+  const subject = `You're registered for ${input.eventName}`;
+  const { html, text } = render({
+    subject,
+    imageUrl: input.imageUrl,
+    imageAlt: input.eventName,
+    footer: `${input.hostName} · ${input.eventName}`,
+    paras: [
+      { text: `Hi ${firstName(input.person.name)},` },
+      {
+        text: input.community
+          ? `You're registered for ${input.eventName}. Join the ${input.community.name} for updates, session links and help from the organizers.`
+          : `You're registered for ${input.eventName}.`,
+      },
+      { text: "Next, start a team or join one with your team lead's invite link on your team page.", link: { label: "your team page", href: teamPage } },
+    ],
+    button: input.community ? { label: "Join the group", href: input.community.url } : { label: "Open your team page", href: teamPage },
+  });
+  return { to: input.person.email, subject, html, text };
 }
 
 export function proofRejectedEmails(input: ProofRejectedInput): EmailMessage[] {

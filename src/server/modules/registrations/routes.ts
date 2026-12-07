@@ -12,7 +12,7 @@ import { requireUser } from "../auth/middleware";
 import { eventScope, visibleEventForRequest } from "../events/routes";
 import { runInBackground } from "../../lib/background";
 import { sendEmails } from "../../lib/email";
-import { proofRejectedEmails } from "./emails";
+import { proofRejectedEmails, registeredEmail, registeredEmailKey, type EmailEvent } from "./emails";
 import {
   createTeam,
   exportCsv,
@@ -78,6 +78,17 @@ function refuse(c: Context, reason: Refusal) {
 
 const loadEvent = visibleEventForRequest;
 
+/** Site and event details every email uses. Links come from BETTER_AUTH_URL only (SEC-5, SEC-14). */
+function emailEvent(c: Context<AppEnv>, event: { name: string; content: { hostName: string; ogImagePath: string | null } }): EmailEvent {
+  const site = c.env.BETTER_AUTH_URL.replace(/\/+$/, "");
+  return {
+    siteUrl: site,
+    eventName: event.name,
+    hostName: event.content.hostName,
+    imageUrl: event.content.ogImagePath ? `${site}${event.content.ogImagePath}` : null,
+  };
+}
+
 const NO_EVENT = "We couldn't find that event.";
 
 registrationRoutes.get("/stats", async (c) => {
@@ -105,6 +116,13 @@ registrationRoutes.post("/", proofBodyLimit, async (c) => {
   const result = await register(getDb(c.env), c.env.PROOFS, event, c.get("user")!, input.data, proof);
   if (!result.ok) return refuse(c, result.reason);
   logEvent("registrations", "registered", { event: event.slug });
+  const person = c.get("user")!;
+  const welcome = registeredEmail({
+    ...emailEvent(c, event),
+    community: event.content.community ?? null,
+    person: { name: input.data.fullName, email: person.email },
+  });
+  runInBackground(c, "email", () => sendEmails(c.env, [welcome], registeredEmailKey(event.id, person.id)));
   return c.json({ ok: true }, 201);
 });
 
@@ -204,12 +222,8 @@ registrationRoutes.post("/proofs/:participantId/review", requirePermission("proo
     runInBackground(c, "email", async () => {
       const people = await rejectionRecipients(db, event, participantId);
       if (!people) return;
-      const site = c.env.BETTER_AUTH_URL.replace(/\/+$/, "");
       const emails = proofRejectedEmails({
-        siteUrl: site,
-        eventName: event.name,
-        hostName: event.content.hostName,
-        imageUrl: event.content.ogImagePath ? `${site}${event.content.ogImagePath}` : null,
+        ...emailEvent(c, event),
         partner: event.partnerSignup,
         ...people,
       });
