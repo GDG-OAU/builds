@@ -621,7 +621,7 @@ function FaqSection({ event }: { event: EventDetail }) {
   const items = [
     {
       q: "Who can join, and can I enter alone?",
-      a: `No. It is open to OAU students in teams of exactly ${event.teamSize}.`,
+      a: `Anyone can join, as long as the team lead is an OAU student. Teams have exactly ${event.teamSize} people, so no solo entries.`,
     },
     {
       q: `Is using the ${partnerName} API mandatory?`,
