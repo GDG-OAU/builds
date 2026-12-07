@@ -61,6 +61,7 @@ Permissions are listed once in `src/shared/access.ts`. Roles are rows in `user_r
 - **2026-12-05** Rate limits use Workers Rate Limiting bindings (`RL_AUTH`, `RL_WRITE`, `RL_UPLOAD`, `RL_EXPORT`), keyed by user id. Better Auth's own limiter is off: it keys by IP, and one campus IP would lock out the whole venue at sign-in.
 - **2026-12-05** Better Auth is built once per Worker instance (cached by `env`), and only the sign-in, callback, session, sign-out and error routes are exposed. OAuth tokens are stored encrypted.
 - **2026-12-05** Every page runs through the Worker (`run_worker_first: ["/*", "!/assets/*"]`) so it gets security headers. Link-preview data is cached in the Worker for 30 seconds.
+- **2026-12-07** Rejecting a signup screenshot holds the team's final submission (drafts still save) and emails the person and their teammates through Resend's HTTP API with `fetch`, no SDK. The email goes out after the response with an idempotency key, so a slow or repeated send never slows or doubles a review. A rejected screenshot can be replaced until the event ends, even after registration closes.
 - **2026-12-05** The judging sheet has one tab per event (`<GOOGLE_SHEETS_TAB_NAME> <event slug>`), and new teams are appended by Google, not written to a row number we guessed.
 
 ## Known gaps
@@ -72,3 +73,4 @@ Permissions are listed once in `src/shared/access.ts`. Roles are rows in `user_r
 - The ZIP export writes classic ZIP, not ZIP64: at most 65,535 files and 4 GB. Past that the download fails loudly instead of sending a broken file.
 - The Sheets sync can add a team twice if two final submissions sync at the same moment (Google appends both). Judges see the duplicate; the next sync only updates the first.
 - No cleanup job for expired sessions and verifications yet (SEC-8). Planned as a Cron Trigger.
+- A team email that Resend refuses is logged, not retried. Resend keeps an idempotency key for 24 hours, so rejecting the same screenshot again within a day sends nothing new.

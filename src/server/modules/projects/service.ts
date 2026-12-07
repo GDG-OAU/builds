@@ -20,7 +20,7 @@ import { submissions } from "./schema";
 type Event = typeof events.$inferSelect;
 type SubmissionRow = typeof submissions.$inferSelect;
 
-export type Refusal = "not_in_team" | "team_not_full" | "submissions_closed" | "screenshot_required" | "already_finalized";
+export type Refusal = "not_in_team" | "team_not_full" | "submissions_closed" | "screenshot_required" | "already_finalized" | "team_on_hold";
 export type Outcome<T = void> = { ok: true; value: T } | { ok: false; reason: Refusal };
 
 const ok = <T>(value: T): Outcome<T> => ({ ok: true, value });
@@ -58,6 +58,10 @@ async function loadTeamForUser(db: Db, eventId: string, userId: string) {
       teamId: teams.id,
       teamName: teams.name,
       memberCount: sql<number>`(SELECT COUNT(*) FROM team_members m WHERE m.team_id = ${teams.id})`,
+      // Members whose signup screenshot an organizer rejected, as a JSON array of [userId, name].
+      rejected: sql<string>`(SELECT json_group_array(json_array(p.user_id, p.full_name)) FROM team_members m
+        JOIN participants p ON p.user_id = m.user_id AND p.event_id = m.event_id
+        WHERE m.team_id = ${teams.id} AND p.proof_status = 'rejected')`,
       submission: getTableColumns(submissions),
     })
     .from(teamMembers)
@@ -73,9 +77,16 @@ function isUniqueViolation(err: unknown): boolean {
   return /UNIQUE constraint failed/i.test(text);
 }
 
+/** Who holds up the team's final submission: members whose signup screenshot was rejected. */
+function holdOf(rejectedJson: string | null, userId: string): MySubmissionResponse["onHold"] {
+  const rows = JSON.parse(rejectedJson ?? "[]") as [string, string][];
+  if (rows.length === 0) return null;
+  return { you: rows.some(([id]) => id === userId), others: rows.filter(([id]) => id !== userId).map(([, name]) => name) };
+}
+
 export async function getMySubmission(db: Db, event: Event, person: SessionUser): Promise<MySubmissionResponse> {
   const team = await loadTeamForUser(db, event.id, person.id);
-  if (!team) return { submission: null, teamName: null, canSubmit: false, reason: "not_in_team" };
+  if (!team) return { submission: null, teamName: null, canSubmit: false, reason: "not_in_team", onHold: null };
 
   const existing = team.submission;
   const isFull = team.memberCount >= event.teamSize;
@@ -88,6 +99,7 @@ export async function getMySubmission(db: Db, event: Event, person: SessionUser)
     teamName: team.teamName,
     canSubmit: isFull && open && !finalized,
     reason,
+    onHold: finalized ? null : holdOf(team.rejected, person.id),
   };
 }
 
@@ -109,6 +121,8 @@ export async function upsertSubmission(
   let existing = team.submission;
   if (existing?.finalizedAt) return no("already_finalized");
   if (!existing && !screenshot) return no("screenshot_required");
+  // Drafts are fine; only the final submission waits for every screenshot to be fixed (SEC-2: checked here, not in the browser).
+  if (finalize && holdOf(team.rejected, person.id)) return no("team_on_hold");
 
   // A random part in the key, so two saves can never share (and then delete) the same file.
   const newKey = screenshot ? `submissions/${event.id}/${team.teamId}-${crypto.randomUUID()}.${imageExtension(screenshot.type)}` : null;

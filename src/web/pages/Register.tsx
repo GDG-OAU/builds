@@ -2,12 +2,21 @@ import { ArrowRight01Icon, ArrowUpRight01Icon, Copy01Icon, Tick02Icon } from "@h
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router";
 import type { EventDetail } from "../../shared/events";
-import { PROOF_MAX_BYTES, type MyTeam } from "../../shared/registrations";
+import { PROOF_MAX_BYTES, type MyTeam, type ProofStatus } from "../../shared/registrations";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { GoogleG } from "../components/GoogleG";
 import { Icon } from "../components/Icon";
 import { ApiError, safeErrorMessage } from "../lib/api";
-import { useCreateTeam, useCurrentEvent, useInvite, useJoinTeam, useLeaveTeam, useMyRegistration, useRegister } from "../lib/events";
+import {
+  useCreateTeam,
+  useCurrentEvent,
+  useInvite,
+  useJoinTeam,
+  useLeaveTeam,
+  useMyRegistration,
+  useRegister,
+  useReplaceProof,
+} from "../lib/events";
 import { prepareImageUpload } from "../lib/image";
 import { useMe, type Me } from "../lib/session";
 import { useRequestSignIn } from "../lib/signInContext";
@@ -156,6 +165,75 @@ function DetailsForm({ event, me, joinCode }: { event: EventDetail; me: Me; join
   );
 }
 
+/**
+ * Shown when an organizer rejected the person's signup screenshot: sign up with the link, then one button picks
+ * a new screenshot and sends it straight away. Until then the team's final submission waits.
+ */
+function FixProof({ event, status, inTeam }: { event: EventDetail; status: ProofStatus | null; inTeam: boolean }) {
+  const replace = useReplaceProof(event.slug);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const partner = event.partnerSignup;
+
+  if (!partner) return null;
+  if (status !== "rejected") {
+    return sent ? (
+      <p role="status" className="text-sm font-medium text-ok">
+        New screenshot sent. We&apos;ll check it again.
+      </p>
+    ) : null;
+  }
+
+  async function upload(file: File | undefined) {
+    setFileError(null);
+    if (!file) return;
+    const prepared = await prepareProof(file);
+    if (typeof prepared === "string") {
+      setFileError(prepared);
+      return;
+    }
+    const form = new FormData();
+    form.set("proof", prepared, "proof.jpg");
+    replace.mutate(form, { onSuccess: () => setSent(true) });
+  }
+
+  return (
+    <section>
+      <p className="text-sm font-bold text-bad sm:text-lg">We couldn&apos;t verify your {partner.name} screenshot</p>
+      <p className="mt-1 text-[13px] sm:text-base">
+        Sign up with the link, then upload a screenshot that shows your account email.
+        {inTeam ? " Your team can submit once it's fixed." : ""}
+      </p>
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:gap-3">
+        <a href={partner.url} target="_blank" rel="noopener noreferrer" className="btn-amber w-full sm:w-auto">
+          Sign up on {partner.name}
+          <Icon icon={ArrowUpRight01Icon} />
+        </a>
+        <button type="button" disabled={replace.isPending} onClick={() => fileRef.current?.click()} className="btn-primary w-full sm:w-auto">
+          {replace.isPending ? "Sending…" : "Upload new screenshot"}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/png,image/jpeg"
+          className="hidden"
+          onChange={(e) => {
+            void upload(e.currentTarget.files?.[0]);
+            e.currentTarget.value = "";
+          }}
+        />
+      </div>
+      {fileError ? (
+        <p role="alert" className="mt-3 text-sm text-bad">
+          {fileError}
+        </p>
+      ) : null}
+      <ErrorText error={replace.error} />
+    </section>
+  );
+}
+
 /** Auto-joins when arriving via an invite URL after registering, otherwise lets the user start a team. */
 function StartTeam({ event, joinCode }: { event: EventDetail; joinCode: string }) {
   const create = useCreateTeam(event.slug);
@@ -240,6 +318,9 @@ function TeamCard({ event, team }: { event: EventDetail; team: MyTeam }) {
             )}
             <span className="min-w-0 truncate text-sm font-bold sm:text-base">{m.name}</span>
             {m.isLeader ? <span className="shrink-0 font-mono text-[10px] font-bold text-ink-muted uppercase sm:text-xs">leader</span> : null}
+            {m.proofStatus === "rejected" && !m.isYou ? (
+              <span className="ml-auto shrink-0 text-[11px] font-medium whitespace-nowrap text-bad sm:text-sm">Needs new screenshot</span>
+            ) : null}
           </li>
         ))}
         {Array.from({ length: empty }, (_, i) => (
@@ -328,13 +409,24 @@ function Flow({ event, joinCode }: { event: EventDetail; joinCode: string }) {
   }
   if (regLoading) return <p className="text-ink-muted">Loading…</p>;
   if (error || !reg) return <ErrorText error={error} />;
-  if (reg.team) return <TeamCard event={event} team={reg.team} />;
+  const fixProof = <FixProof event={event} status={reg.proofStatus} inTeam={Boolean(reg.team)} />;
+  if (reg.team) {
+    return (
+      <>
+        {fixProof}
+        <TeamCard event={event} team={reg.team} />
+      </>
+    );
+  }
   if (!event.registrationOpen) return <Card title="Registration is closed">Check the event page for what&apos;s next.</Card>;
   if (!reg.registered) return <DetailsForm event={event} me={me} joinCode={joinCode} />;
   return (
-    <div className="mt-6">
-      <StartTeam event={event} joinCode={joinCode} />
-    </div>
+    <>
+      {fixProof}
+      <div className="mt-6">
+        <StartTeam event={event} joinCode={joinCode} />
+      </div>
+    </>
   );
 }
 

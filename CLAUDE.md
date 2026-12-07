@@ -19,7 +19,7 @@ Project showcase, voting and leaderboards for GDG hackathons. One Cloudflare Wor
 - `src/server/worker.ts`: entry. `/api/*` goes to Hono, the rest is static assets with link-preview tags (`pageMeta.ts`).
 - `src/server/api/index.ts`: mounts every module. Routes are private unless listed in `PUBLIC_ROUTES`.
 - `src/server/modules/<name>`: one folder per business area (`auth`, `events`, ...): `schema.ts`, `service.ts`, `routes.ts`, tests.
-- `src/server/lib`: `log.ts` (safe JSON logs, timing), `http.ts` (`fail`, `readJson`, `sameOrigin`).
+- `src/server/lib`: `log.ts` (safe JSON logs, timing), `http.ts` (`fail`, `readJson`, `sameOrigin`), `email.ts` (Resend, off without its secrets).
 - `src/shared`: Zod schemas and types used by both server and web.
 - `src/web`: the React app. Tokens in `styles.css`; API calls through `lib/api.ts`.
 - `drizzle/`: migrations. `docs/`: architecture, deploy steps, known gaps.

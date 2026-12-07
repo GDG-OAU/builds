@@ -11,6 +11,8 @@ import { writeAudit } from "../access/service";
 import { requireUser } from "../auth/middleware";
 import { eventScope, visibleEventForRequest } from "../events/routes";
 import { runInBackground } from "../../lib/background";
+import { sendEmails } from "../../lib/email";
+import { proofRejectedEmails } from "./emails";
 import {
   createTeam,
   exportCsv,
@@ -21,6 +23,7 @@ import {
   leaveTeam,
   listParticipants,
   readProofFor,
+  rejectionRecipients,
   register,
   replaceProof,
   reviewProof,
@@ -48,6 +51,7 @@ const REFUSALS: Record<Refusal, { status: 400 | 403 | 404 | 409; message: string
   team_locked: { status: 409, message: "This team's project is final, so the team can't change anymore." },
   proof_changed: { status: 409, message: "They uploaded a new screenshot. Look at the new one, then decide." },
   own_proof: { status: 403, message: "Another organizer has to review your own screenshot." },
+  uploads_closed: { status: 403, message: "The hackathon has ended, so screenshots can't change now." },
 };
 
 const BAD_PROOF = "Add a screenshot of your account as a valid PNG or JPG image under 1 MB.";
@@ -191,8 +195,26 @@ registrationRoutes.post("/proofs/:participantId/review", requirePermission("proo
   const reviewer = { ...c.get("user")!, ip: clientIp(c) };
   const input = await readJson(c, reviewProofSchema);
   if (!input) return fail(c, 400, "invalid_input", "Choose approve or reject.");
-  const result = await reviewProof(db, event, reviewer, c.req.param("participantId"), input.status, input.proofVersion);
+  const participantId = c.req.param("participantId");
+  const result = await reviewProof(db, event, reviewer, participantId, input.status, input.proofVersion);
   if (!result.ok) return refuse(c, result.reason);
   logEvent("registrations", "proof reviewed", { event: event.slug, status: input.status });
+  if (input.status === "rejected") {
+    // After the response, so a slow mail service never slows the review. The key stops a second click re-sending.
+    runInBackground(c, "email", async () => {
+      const people = await rejectionRecipients(db, event, participantId);
+      if (!people) return;
+      const site = c.env.BETTER_AUTH_URL.replace(/\/+$/, "");
+      const emails = proofRejectedEmails({
+        siteUrl: site,
+        eventName: event.name,
+        hostName: event.content.hostName,
+        imageUrl: event.content.ogImagePath ? `${site}${event.content.ogImagePath}` : null,
+        partner: event.partnerSignup,
+        ...people,
+      });
+      await sendEmails(c.env, emails, `proof-rejected/${participantId}/${input.proofVersion ?? "none"}`);
+    });
+  }
   return c.json({ ok: true });
 });

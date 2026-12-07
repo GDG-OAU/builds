@@ -44,6 +44,11 @@ const REFUSALS: Record<Refusal, { status: 400 | 403 | 409; code: "invalid_input"
   submissions_closed: { status: 403, code: "forbidden", message: "Submissions are closed for this event." },
   screenshot_required: { status: 400, code: "invalid_input", message: BAD_SCREENSHOT },
   already_finalized: { status: 409, code: "conflict", message: "Your team's final submission is locked and can no longer be edited." },
+  team_on_hold: {
+    status: 409,
+    code: "conflict",
+    message: "A teammate's signup screenshot was rejected. Final submission opens again once they upload a new one. You can still save a draft.",
+  },
 };
 
 async function readForm(c: Context) {
