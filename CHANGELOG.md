@@ -39,6 +39,9 @@
 - Smaller first load: pages other than the home page load on demand, and the Better Auth client library is gone from the browser bundle.
 
 ### Added
+- Rejecting a signup screenshot now holds the team's final submission until that person sends a new one. Drafts still save. The team page shows them a "Sign up on Novac" link and an "Upload new screenshot" button, and teammates see "Needs new screenshot" next to their name.
+- The person and their teammates get an email when a screenshot is rejected: the event image on top, a short note and one button back to the team page. It is sent through Resend and only when `RESEND_API_KEY` and `EMAIL_FROM` are set.
+- A rejected screenshot can be replaced until the hackathon ends, even after registration closes.
 - Autonomous Google Sheets blind-judging sync (`src/server/lib/googleSheets.ts`, `docs/GOOGLE_SHEETS.md`, `.dev.vars.example`): zero-dependency Web Crypto RS256 service-account sync that auto-pushes in the background on Final submission (with a direct **Judging Sheet ↗** link on `/admin`). Writes team project columns `A-I` as `RAW` (no student PII, formula-injection safe) and installs `=SUM` Total (`/100`) formulas in `N` without ever overwriting judge grades in `J-O`.
 - Made partner screenshot approval strictly optional and invisible in the participant UI (`Register.tsx`), so full teams can submit freely without waiting for screenshot approval.
 - Simplified navbar (`src/web/components/Shell.tsx`): removed non-clickable avatar/name; shows clickable **Admin** pill for admins, clickable team name pill (to `/register`) for team members, and **My registration** for solo registrants, alongside Sign out.

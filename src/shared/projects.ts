@@ -45,6 +45,11 @@ export type MySubmissionResponse = {
   teamName: string | null;
   canSubmit: boolean;
   reason: "not_in_team" | "team_not_full" | "submissions_closed" | "already_finalized" | null;
+  /**
+   * Set while an organizer has rejected a member's signup screenshot: drafts still save, the final submission waits.
+   * `you` is true when it's the caller's own screenshot; `others` names the teammates.
+   */
+  onHold: { you: boolean; others: string[] } | null;
 };
 
 export type AdminTeamMember = {

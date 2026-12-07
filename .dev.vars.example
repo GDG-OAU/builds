@@ -13,3 +13,8 @@ GOOGLE_SHEETS_PRIVATE_KEY=
 GOOGLE_SHEETS_SPREADSHEET_ID=
 # Optional tab name (defaults to Judging)
 GOOGLE_SHEETS_TAB_NAME=Judging
+
+# Optional: email teams through Resend (see docs/DEPLOY.md). Leave empty locally: nothing is sent, the log says "skipped".
+RESEND_API_KEY=
+# Sender on a domain verified in Resend, e.g. GDG OAU Builds <builds@gdgoau.com>
+EMAIL_FROM=

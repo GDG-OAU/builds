@@ -30,6 +30,7 @@
   ],
   // Secrets (set with `wrangler secret put`, locally in .dev.vars):
   // BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+  // Optional: RESEND_API_KEY and EMAIL_FROM to email teams (see docs/DEPLOY.md)
   "vars": {
     "BETTER_AUTH_URL": "https://build.gdgoau.com"
   },

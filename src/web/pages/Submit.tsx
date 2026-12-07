@@ -2,7 +2,7 @@ import { ArrowRight01Icon, ArrowUpRight01Icon, Tick02Icon } from "@hugeicons/cor
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { EventDetail } from "../../shared/events";
-import { SUBMISSION_MAX_BYTES, type TeamSubmission } from "../../shared/projects";
+import { SUBMISSION_MAX_BYTES, type MySubmissionResponse, type TeamSubmission } from "../../shared/projects";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { GoogleG } from "../components/GoogleG";
 import { Icon } from "../components/Icon";
@@ -112,12 +112,30 @@ function LockedSummary({ event, submission }: { event: EventDetail; submission: 
   );
 }
 
+/** "Kemi", "Kemi and Tunde": who still has to fix their signup screenshot. */
+function holdText(onHold: NonNullable<MySubmissionResponse["onHold"]>, partner: string): ReactNode {
+  if (onHold.you) {
+    return (
+      <>
+        Final submission opens once you upload a new {partner} screenshot.{" "}
+        <Link to="/register" className="font-bold whitespace-nowrap text-link underline underline-offset-4">
+          Fix it now
+        </Link>
+      </>
+    );
+  }
+  const names = onHold.others.map((n) => n.split(/\s+/)[0]).join(" and ");
+  return `Final submission opens once ${names} ${onHold.others.length === 1 ? "uploads" : "upload"} a new ${partner} screenshot.`;
+}
+
 function SubmissionForm({
   event,
   existing,
+  onHold,
 }: {
   event: EventDetail;
   existing: TeamSubmission | null;
+  onHold: MySubmissionResponse["onHold"];
 }) {
   const submit = useSubmitProject(event.slug);
   const formRef = useRef<HTMLFormElement>(null);
@@ -339,7 +357,7 @@ function SubmissionForm({
               </button>
               <button
                 type="button"
-                disabled={submit.isPending}
+                disabled={submit.isPending || Boolean(onHold)}
                 onClick={requestFinalSubmit}
                 className="btn-primary w-full sm:w-auto"
               >
@@ -347,8 +365,12 @@ function SubmissionForm({
                 <Icon icon={ArrowRight01Icon} size={18} />
               </button>
             </div>
-            <p className="mt-2.5 text-xs text-ink-muted">
-              <strong>Final submission</strong> locks your project for judging.
+            <p className={`mt-2.5 text-xs ${onHold ? "text-bad" : "text-ink-muted"}`}>
+              {onHold ? holdText(onHold, partnerName) : (
+                <>
+                  <strong>Final submission</strong> locks your project for judging.
+                </>
+              )}
             </p>
             <ErrorText error={submit.error} />
           </div>
@@ -426,7 +448,7 @@ function SubmitFlow({ event }: { event: EventDetail }) {
     );
   }
 
-  return <SubmissionForm event={event} existing={data.submission} />;
+  return <SubmissionForm event={event} existing={data.submission} onHold={data.onHold} />;
 }
 
 export function Submit() {

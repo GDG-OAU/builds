@@ -101,6 +101,6 @@ async function sign(token: string) {
 }
 
 console.info(`Seeded local test data for ${slug}. Session cookies (local only, valid 7 days):`);
-for (const key of ["admin", "organizer", "new", "extra1", "solo", "full", "done"]) {
+for (const key of ["admin", "organizer", "new", "extra1", "solo", "full", "full3", "done"]) {
   console.info(`  ${key.padEnd(6)} ${await sign(tokens.get(key)!)}`);
 }

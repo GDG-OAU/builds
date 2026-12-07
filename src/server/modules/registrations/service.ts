@@ -26,13 +26,17 @@ export type Refusal =
   | "proof_required"
   | "team_locked"
   | "proof_changed"
-  | "own_proof";
+  | "own_proof"
+  | "uploads_closed";
 
 export type Outcome<T = void> = { ok: true; value: T } | { ok: false; reason: Refusal };
 const ok = <T>(value: T): Outcome<T> => ({ ok: true, value });
 const no = (reason: Refusal): Outcome<never> => ({ ok: false, reason });
 
 const isOpen = (event: Event) => event.status === "live" && event.registrationOpen;
+
+/** A rejected screenshot can be fixed until the hackathon ends, even after registration closes. */
+const canFixProof = (event: Event) => event.status === "live" && (!event.endsAt || Date.now() <= event.endsAt.getTime());
 
 /** No 0/O or 1/I, so codes read out loud or typed from a screenshot still work. */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -105,7 +109,7 @@ export async function register(
 
 /** A new screenshot goes back to "pending". An approved one can't be replaced. */
 export async function replaceProof(db: Db, bucket: R2Bucket, event: Event, person: SessionUser, proof: ProofFile): Promise<Outcome> {
-  if (!isOpen(event)) return no("registration_closed");
+  if (!canFixProof(event)) return no("uploads_closed");
   const current = await db
     .select({ id: participants.id, key: participants.proofKey, status: participants.proofStatus })
     .from(participants)
@@ -162,6 +166,36 @@ export async function reviewProof(
     .get();
   if (!row) return no("participant_not_found");
   return no(row.userId === reviewer.id ? "own_proof" : "proof_changed");
+}
+
+export type RejectionRecipients = {
+  rejected: { name: string; email: string };
+  teamName: string | null;
+  teammates: { name: string; email: string }[];
+};
+
+/** The person whose screenshot was rejected and, if they're in a team, everyone else in it. Google emails, two reads. */
+export async function rejectionRecipients(db: Db, event: Event, participantId: string): Promise<RejectionRecipients | null> {
+  const person = await db
+    .select({ userId: participants.userId, name: participants.fullName, email: user.email, teamId: teamMembers.teamId, teamName: teams.name })
+    .from(participants)
+    .innerJoin(user, eq(user.id, participants.userId))
+    .leftJoin(teamMembers, and(eq(teamMembers.userId, participants.userId), eq(teamMembers.eventId, participants.eventId)))
+    .leftJoin(teams, eq(teams.id, teamMembers.teamId))
+    .where(and(eq(participants.id, participantId), eq(participants.eventId, event.id)))
+    .get();
+  if (!person) return null;
+
+  const teammates = person.teamId
+    ? await db
+        .select({ name: participants.fullName, email: user.email })
+        .from(teamMembers)
+        .innerJoin(participants, and(eq(participants.userId, teamMembers.userId), eq(participants.eventId, teamMembers.eventId)))
+        .innerJoin(user, eq(user.id, teamMembers.userId))
+        .where(and(eq(teamMembers.teamId, person.teamId), ne(teamMembers.userId, person.userId)))
+        .orderBy(asc(teamMembers.joinedAt))
+    : [];
+  return { rejected: { name: person.name, email: person.email }, teamName: person.teamName ?? null, teammates };
 }
 
 /** Returns the stored screenshot for an organizer, or null. The caller checks permission. */
@@ -325,6 +359,7 @@ export async function getMyRegistration(db: Db, event: Event, person: SessionUse
         name: m.name,
         image: m.image,
         isLeader: m.userId === team.leaderUserId,
+        isYou: m.userId === person.id,
         proofStatus: m.proofStatus,
       })),
     },

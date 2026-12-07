@@ -62,6 +62,22 @@ After the first deploy and migration, sign in once with Google, then make yourse
 pnpm role:grant your-google-email@gmail.com --remote
 ```
 
+### Team emails (Resend, optional)
+
+When an organizer rejects a signup screenshot, the person and their teammates get an email. Without these two secrets nothing is sent and the log says `skipped`.
+
+1. In Resend, add and verify the sending domain (it gives DNS records to add for `gdgoau.com`).
+2. Create an API key with "Sending access" only.
+3. Set both secrets (the sender must use the verified domain, for example `GDG OAU Builds <builds@gdgoau.com>`):
+
+```bash
+pnpm wrangler secret put RESEND_API_KEY
+```
+
+```bash
+pnpm wrangler secret put EMAIL_FROM
+```
+
 ## 4. Each deploy (from `main` only)
 
 1. If the pull request added migrations and the owner approved: `pnpm db:migrate:remote`.

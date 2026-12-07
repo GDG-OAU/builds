@@ -83,6 +83,7 @@ The rules for everyone who works on GDG Builds: people and coding agents alike. 
 - **SEC-10** Every uploaded image must be a real PNG or JPEG verified by full binary signature, structure, trailer and polyglot scan on the server, capped at 1 MB (`1_048_576` bytes), compressed client-side before upload, and served with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; sandbox`. `pnpm check` enforces safe file input types.
 - **SEC-11** A team whose project is final is locked: nobody joins or leaves, and the team can't be deleted. A screenshot review names the exact file the organizer saw (`proofVersion`), and nobody reviews their own screenshot.
 - **SEC-12** Only the Better Auth routes we use are reachable (`BETTER_AUTH_ROUTES` in `modules/auth/routes.ts`); profile edits and the rest answer 404. The web app never bundles a Better Auth client. `pnpm check` enforces it.
+- **SEC-14** Email goes through `sendEmails` (`src/server/lib/email.ts`) only, after the response (`runInBackground`), with an idempotency key. Every user value in an email is escaped, subjects are one line, and logs keep counts, never addresses. Links and images in emails use `BETTER_AUTH_URL`, never request headers.
 - **SEC-13** Every page gets security headers from the Worker (`src/server/lib/pageHeaders.ts`): a CSP that lists only the origins we use, no framing, HSTS. A new outside origin (fonts, images, scripts) is added there on purpose.
 
 ## SPEED: Speed

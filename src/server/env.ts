@@ -16,6 +16,10 @@ export type Bindings = {
   GOOGLE_SHEETS_PRIVATE_KEY?: string;
   GOOGLE_SHEETS_SPREADSHEET_ID?: string;
   GOOGLE_SHEETS_TAB_NAME?: string;
+  /** Optional Resend email. Without both, nothing is emailed (local dev and tests). */
+  RESEND_API_KEY?: string;
+  /** Sender, e.g. "GDG OAU Builds <builds@gdgoau.com>". Its domain must be verified in Resend. */
+  EMAIL_FROM?: string;
   /** Rate limiters (SEC-6), configured in wrangler.jsonc. See src/server/lib/rateLimit.ts. */
   RL_AUTH: RateLimit;
   RL_WRITE: RateLimit;
