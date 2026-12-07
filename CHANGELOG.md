@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- The repository moved to `GDG-on-Campus-OAU/builds`.
 - The FAQ and rules now say anyone can join a team, as long as the team lead is an OAU student. Before, they said OAU students only.
 - Phones get a tighter layout: smaller header, sign-in button, footer, badges, headings, padding and shadows, checked down to a 320px screen. Desktop sizes are unchanged.
 - Headings balance their lines and body text avoids a lonely last word. Short phrases like "Privacy Policy" and badge labels no longer split across lines.
@@ -40,6 +41,9 @@
 - Smaller first load: pages other than the home page load on demand, and the Better Auth client library is gone from the browser bundle.
 
 ### Added
+- Events can have an official chat group (`content.community`, a name and an https link). Registered people see a "Join the group" button on their team page.
+- Everyone who registers gets a welcome email with a button to join the group and a link to their team page. Sent once per person per event.
+- `pnpm email:registered <slug> --local|--remote [--send]` sends the welcome email to people who registered before it existed. Without `--send` it only prints the count. It never prints addresses.
 - Rejecting a signup screenshot now holds the team's final submission until that person sends a new one. Drafts still save. The team page shows them a "Sign up on Novac" link and an "Upload new screenshot" button, and teammates see "Needs new screenshot" next to their name.
 - The person and their teammates get an email when a screenshot is rejected: the event image on top, a short note and one button back to the team page. It is sent through Resend and only when `RESEND_API_KEY` and `EMAIL_FROM` are set.
 - A rejected screenshot can be replaced until the hackathon ends, even after registration closes.

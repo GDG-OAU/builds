@@ -18,6 +18,7 @@
     "event:apply": "tsx scripts/event-apply.ts",
     "role:grant": "tsx scripts/grant-role.ts",
     "dev:seed": "tsx scripts/dev-seed.ts",
+    "email:registered": "tsx scripts/email-registered.ts",
     "deploy": "pnpm verify && wrangler deploy",
     "prepare": "git config core.hooksPath .githooks || true"
   },
