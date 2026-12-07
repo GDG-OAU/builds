@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- The repository moved to `GDG-on-Campus-OAU/builds`.
+- The repository moved to `GDG-on-Campus-OAU/builds`. Cloudflare Workers Builds deploys from it, and the deploy guide says how to reconnect it after a move.
 - The FAQ and rules now say anyone can join a team, as long as the team lead is an OAU student. Before, they said OAU students only.
 - Phones get a tighter layout: smaller header, sign-in button, footer, badges, headings, padding and shadows, checked down to a 320px screen. Desktop sizes are unchanged.
 - Headings balance their lines and body text avoids a lonely last word. Short phrases like "Privacy Policy" and badge labels no longer split across lines.

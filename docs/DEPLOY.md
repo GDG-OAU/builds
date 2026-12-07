@@ -90,7 +90,9 @@ pnpm email:registered builders-jam-2026 --remote --send
 
 ## 4. Each deploy (from `main` only)
 
+Cloudflare Workers Builds deploys the `builds` worker on every merge to `main` of `GDG-on-Campus-OAU/builds`. A pull request shows a "Workers Builds" check when the connection works. If the repository moves or that check stops showing, reconnect it in the dashboard: Workers & Pages, `builds`, Settings, Build.
+
 1. If the pull request added migrations and the owner approved: `pnpm db:migrate:remote`.
-2. `pnpm run deploy`.
+2. Merge to `main`. If Workers Builds isn't connected, run `pnpm run deploy` from `main`.
 3. Open the live site, sign in, and check the pages you changed.
 4. If something is broken: `pnpm wrangler rollback`, then investigate.
