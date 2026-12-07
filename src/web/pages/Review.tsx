@@ -279,7 +279,9 @@ function ProofViewer({
               {safeErrorMessage(review.error, "That didn't save. Try again.")}
             </p>
           ) : (
-            <p className="hidden text-xs text-ink-muted sm:block">Press A to approve, R to reject.</p>
+            <p className="text-xs text-ink-muted">
+              Rejecting emails their team and holds the final submission.<span className="hidden sm:inline"> Press A to approve, R to reject.</span>
+            </p>
           )}
         </div>
       </div>

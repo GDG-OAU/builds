@@ -34,7 +34,7 @@ export const joinTeamSchema = z.object({
   code: z.string().trim().regex(/^[A-Z0-9]{8}$/),
 });
 
-export type TeamMember = { name: string; image: string | null; isLeader: boolean; proofStatus: ProofStatus };
+export type TeamMember = { name: string; image: string | null; isLeader: boolean; isYou: boolean; proofStatus: ProofStatus };
 
 export type MyTeam = {
   name: string;

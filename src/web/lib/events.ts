@@ -51,6 +51,8 @@ function useRegistrationAction<T>(slug: string, path: string) {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["registration", slug] });
       void client.invalidateQueries({ queryKey: ["stats", slug] });
+      // A new screenshot can lift the hold on the team's final submission.
+      void client.invalidateQueries({ queryKey: ["submission", slug] });
     },
   });
 }
