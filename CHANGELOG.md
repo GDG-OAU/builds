@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- The FAQ and rules now say anyone can join a team, as long as the team lead is an OAU student. Before, they said OAU students only.
 - Phones get a tighter layout: smaller header, sign-in button, footer, badges, headings, padding and shadows, checked down to a 320px screen. Desktop sizes are unchanged.
 - Headings balance their lines and body text avoids a lonely last word. Short phrases like "Privacy Policy" and badge labels no longer split across lines.
 - The sign-in popup is one line: signing in means you agree to the Privacy Policy. No checkbox.
