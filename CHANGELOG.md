@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+- Some phones showed "Couldn't read that image" for a real JPG screenshot and blocked registration. The browser now tries two more ways to open it, and a small PNG or JPG it still can't open is sent as it is for the server to check. Files with no type from some Android pickers are accepted by their bytes. JPGs are always re-encoded, which also drops photo location data.
+- The screenshot error no longer lands on top of the "I signed up" checkbox or leaves a gap above "Choose file".
+
 ### Changed
 - The repository moved to `GDG-on-Campus-OAU/builds`. Cloudflare Workers Builds deploys from it, and the deploy guide says how to reconnect it after a move.
 - The FAQ and rules now say anyone can join a team, as long as the team lead is an OAU student. Before, they said OAU students only.
