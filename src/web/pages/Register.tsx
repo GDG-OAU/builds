@@ -44,7 +44,11 @@ function ErrorText({ error }: { error: unknown }) {
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/**
+ * The label fills its grid cell so paired fields line up. Its error sits inside it: an error placed after a
+ * full-height label overflows the cell and lands on the next row.
+ */
+function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string | null; children: ReactNode }) {
   return (
     <label className="flex h-full flex-col justify-between">
       <span>
@@ -52,6 +56,11 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
         {hint ? <span className="mt-0.5 block text-[11px] text-ink-muted sm:text-sm">{hint}</span> : null}
       </span>
       <span className="mt-2 block">{children}</span>
+      {error ? (
+        <span role="alert" className="mt-2 block text-[13px] text-bad sm:text-base">
+          {error}
+        </span>
+      ) : null}
     </label>
   );
 }
@@ -127,10 +136,7 @@ function DetailsForm({ event, me, joinCode }: { event: EventDetail; me: Me; join
                 </Field>
               </div>
               <div className="sm:col-span-2">
-                <Field
-                  label={`Screenshot of your ${partner.name} account`}
-                  hint="Show your account email."
-                >
+                <Field label={`Screenshot of your ${partner.name} account`} hint="Show your account email." error={proofError}>
                   <input
                     name="proof"
                     type="file"
@@ -139,11 +145,6 @@ function DetailsForm({ event, me, joinCode }: { event: EventDetail; me: Me; join
                     className="block w-full text-xs text-ink-muted file:mr-3 file:cursor-pointer file:rounded-full file:border-2 file:border-ink file:bg-white file:px-3 file:py-1 file:text-xs file:font-bold file:text-ink sm:text-sm sm:file:py-1.5 sm:file:text-sm"
                   />
                 </Field>
-                {proofError ? (
-                  <p role="alert" className="mt-2 text-bad">
-                    {proofError}
-                  </p>
-                ) : null}
               </div>
               <label className="flex items-center gap-2 sm:col-span-2 sm:items-start sm:gap-3">
                 <input type="checkbox" name="confirmedPartnerSignup" value="true" required className="size-4 shrink-0 accent-gdg-blue sm:mt-1 sm:size-5" />
