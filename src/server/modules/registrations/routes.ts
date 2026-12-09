@@ -216,7 +216,7 @@ registrationRoutes.post("/proofs/:participantId/review", requirePermission("proo
   const participantId = c.req.param("participantId");
   const result = await reviewProof(db, event, reviewer, participantId, input.status, input.proofVersion);
   if (!result.ok) return refuse(c, result.reason);
-  logEvent("registrations", "proof reviewed", { event: event.slug, status: input.status });
+  logEvent("registrations", "proof reviewed", { event: event.slug, status: input.status, reopened: result.value.reopened });
   if (input.status === "rejected") {
     // After the response, so a slow mail service never slows the review. The key stops a second click re-sending.
     runInBackground(c, "email", async () => {
@@ -226,6 +226,7 @@ registrationRoutes.post("/proofs/:participantId/review", requirePermission("proo
         ...emailEvent(c, event),
         partner: event.partnerSignup,
         ...people,
+        reopened: result.value.reopened,
       });
       await sendEmails(c.env, emails, `proof-rejected/${participantId}/${input.proofVersion ?? "none"}`);
     });
