@@ -7,6 +7,7 @@
 - The screenshot error no longer lands on top of the "I signed up" checkbox or leaves a gap above "Choose file".
 
 ### Changed
+- Rejecting a signup screenshot now also catches teams that already made their final submission: it goes back to a draft, kept as is, until that person sends a real screenshot. Their team gets the usual email, saying the submission is a draft again. The deadline still closes all submissions at its time.
 - The repository moved to `GDG-on-Campus-OAU/builds`. Cloudflare Workers Builds deploys from it, and the deploy guide says how to reconnect it after a move.
 - The FAQ and rules now say anyone can join a team, as long as the team lead is an OAU student. Before, they said OAU students only.
 - Phones get a tighter layout: smaller header, sign-in button, footer, badges, headings, padding and shadows, checked down to a 320px screen. Desktop sizes are unchanged.

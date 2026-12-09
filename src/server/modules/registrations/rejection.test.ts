@@ -60,6 +60,37 @@ describe("a rejected signup screenshot", () => {
     expect((await upsertSubmission(db(), bucket(), event, leader, SAMPLE, null, true)).ok).toBe(true);
   });
 
+  it("moves a final submission back to a draft, kept as is, until the person sends a real screenshot", async () => {
+    const event = await makeEvent({ endsAt: new Date(Date.now() + 86_400_000) });
+    const [leader, kemi] = await fullTeam(event);
+    // Nobody has checked the screenshots yet, so the team can submit straight away.
+    expect((await upsertSubmission(db(), bucket(), event, leader, SAMPLE, pngProof(), true)).ok).toBe(true);
+    expect((await getMySubmission(db(), event, leader)).submission!.finalizedAt).not.toBeNull();
+
+    const row = (await listParticipants(db(), event)).find((r) => r.googleEmail === kemi.email)!;
+    expect(await reviewProof(db(), event, actor(await makeUser()), row.id, "rejected", row.proofVersion)).toEqual({ ok: true, value: { reopened: true } });
+
+    const seen = await getMySubmission(db(), event, leader);
+    expect(seen.submission).toMatchObject({ projectName: "CampusPay", finalizedAt: null });
+    expect(seen.onHold).toEqual({ you: false, others: ["Kemi Lawal"] });
+    expect(await upsertSubmission(db(), bucket(), event, leader, SAMPLE, null, true)).toEqual({ ok: false, reason: "team_on_hold" });
+
+    expect((await replaceProof(db(), bucket(), event, kemi, pngProof())).ok).toBe(true);
+    expect((await upsertSubmission(db(), bucket(), event, leader, SAMPLE, null, true)).ok).toBe(true);
+  });
+
+  it("only reopens on a rejection, and never for a screenshot that was replaced meanwhile", async () => {
+    const event = await makeEvent({ endsAt: new Date(Date.now() + 86_400_000) });
+    const [leader, kemi] = await fullTeam(event);
+    expect((await upsertSubmission(db(), bucket(), event, leader, SAMPLE, pngProof(), true)).ok).toBe(true);
+    const reviewer = actor(await makeUser());
+
+    const row = (await listParticipants(db(), event)).find((r) => r.googleEmail === kemi.email)!;
+    expect(await reviewProof(db(), event, reviewer, row.id, "approved", row.proofVersion)).toEqual({ ok: true, value: { reopened: false } });
+    expect(await reviewProof(db(), event, reviewer, row.id, "rejected", "stale-version.png")).toMatchObject({ ok: false });
+    expect((await getMySubmission(db(), event, leader)).submission!.finalizedAt).not.toBeNull();
+  });
+
   it("shows the team who needs a new screenshot, without repeating it on your own row", async () => {
     const event = await makeEvent();
     const [leader, kemi] = await fullTeam(event);
@@ -144,6 +175,13 @@ describe("proof rejected emails", () => {
     expect(toAda!.html).toContain("Hi Ada,");
     const odd = proofRejectedEmails({ ...input, teamName: `"><script>x</script>` });
     expect(odd[0]!.html).not.toContain("<script>");
+  });
+
+  it("tells a team whose final submission was sent that it is a draft again", () => {
+    const [toKemi, toAda] = proofRejectedEmails({ ...input, reopened: true });
+    expect(toKemi!.text).toContain("Night Owls's final submission is a draft again. Nothing was lost.");
+    expect(toAda!.text).toContain("final submission is a draft again");
+    expect(toAda!.text).not.toContain("on hold");
   });
 
   it("emails only the person when they have no team", () => {

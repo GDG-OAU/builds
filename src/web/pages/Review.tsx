@@ -280,7 +280,7 @@ function ProofViewer({
             </p>
           ) : (
             <p className="text-xs text-ink-muted">
-              Rejecting emails their team and holds the final submission.<span className="hidden sm:inline"> Press A to approve, R to reject.</span>
+              Rejecting emails their team and holds their submission, even a final one.<span className="hidden sm:inline"> Press A to approve, R to reject.</span>
             </p>
           )}
         </div>

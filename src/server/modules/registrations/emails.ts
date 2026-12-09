@@ -19,6 +19,8 @@ export type ProofRejectedInput = EmailEvent & {
   teamName: string | null;
   rejected: Person;
   teammates: Person[];
+  /** The team had already made its final submission; the rejection moved it back to a draft. */
+  reopened?: boolean;
 };
 
 const INK = "#202124";
@@ -126,7 +128,15 @@ export function proofRejectedEmails(input: ProofRejectedInput): EmailMessage[] {
       {
         text: `We couldn't verify the ${partner} screenshot you sent for ${input.eventName}. Either the account wasn't made with the hackathon link, or the screenshot doesn't show your account email.`,
       },
-      ...(input.teamName ? [{ text: `Until you send a new one, ${input.teamName} can't make its final submission. Drafts still save.` }] : []),
+      ...(input.teamName
+        ? [
+            {
+              text: input.reopened
+                ? `${input.teamName}'s final submission is a draft again. Nothing was lost. Once you send a new one, your team can submit again before the deadline.`
+                : `Until you send a new one, ${input.teamName} can't make its final submission. Drafts still save.`,
+            },
+          ]
+        : []),
       { text: `Sign up on ${partner} with the hackathon link if you haven't yet, then upload a screenshot that shows your account email.`, link: signupLink },
     ],
     button: { label: "Upload a new screenshot", href: teamPage },
@@ -142,9 +152,13 @@ export function proofRejectedEmails(input: ProofRejectedInput): EmailMessage[] {
       paras: [
         { text: `Hi ${firstName(mate.name)},` },
         {
-          text: `${input.teamName}'s final submission is on hold. We couldn't verify ${input.rejected.name}'s ${partner} screenshot: the account wasn't made with the hackathon link, or the screenshot doesn't show their email.`,
+          text: `${input.teamName}'s final submission is ${input.reopened ? "a draft again" : "on hold"}. We couldn't verify ${input.rejected.name}'s ${partner} screenshot: the account wasn't made with the hackathon link, or the screenshot doesn't show their email.`,
         },
-        { text: `Once ${firstName(input.rejected.name)} uploads a new one from the team page, your team can submit. Drafts still save.` },
+        {
+          text: input.reopened
+            ? `Nothing was lost. Once ${firstName(input.rejected.name)} uploads a new one from the team page, your team can submit again before the deadline.`
+            : `Once ${firstName(input.rejected.name)} uploads a new one from the team page, your team can submit. Drafts still save.`,
+        },
       ],
       button: { label: "Open your team", href: teamPage },
     });

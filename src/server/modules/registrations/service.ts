@@ -146,9 +146,9 @@ export async function reviewProof(
   participantId: string,
   status: "approved" | "rejected",
   proofVersion: string | null,
-): Promise<Outcome> {
+): Promise<Outcome<{ reopened: boolean }>> {
   const key = proofVersion === null ? null : proofKeyFor(event.id, proofVersion);
-  const [updated] = await db.$client.batch([
+  const statements = [
     db.$client
       .prepare(
         `UPDATE participants SET proof_status = ?, proof_reviewed_by = ?, proof_reviewed_at = ?
@@ -156,8 +156,24 @@ export async function reviewProof(
       )
       .bind(status, reviewer.id, Date.now(), participantId, event.id, reviewer.id, key),
     auditEntryIfChanged(db, reviewer, "proof.review", event.id, { type: "participant", id: participantId }, { status }),
-  ]);
-  if (updated!.meta.changes > 0) return ok(undefined);
+  ];
+  if (status === "rejected") {
+    // A team that made its final submission before anyone checked its screenshots goes back to a draft, kept as is,
+    // until the person sends a real one. Runs in the same batch, and only if the review above matched.
+    statements.push(
+      db.$client
+        .prepare(
+          `UPDATE submissions SET finalized_at = NULL
+           WHERE event_id = ? AND finalized_at IS NOT NULL AND team_id = (
+             SELECT tm.team_id FROM team_members tm
+             JOIN participants p ON p.user_id = tm.user_id AND p.event_id = tm.event_id
+             WHERE p.id = ? AND p.event_id = ? AND p.proof_status = 'rejected' AND p.proof_key IS ?)`,
+        )
+        .bind(event.id, participantId, event.id, key),
+    );
+  }
+  const [updated, , reopened] = await db.$client.batch(statements);
+  if (updated!.meta.changes > 0) return ok({ reopened: (reopened?.meta.changes ?? 0) > 0 });
 
   const row = await db
     .select({ userId: participants.userId })
